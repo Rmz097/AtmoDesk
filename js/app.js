@@ -1,0 +1,144 @@
+/**
+ * CALENDARIO UNIFICADO, CLIMA Y ESTADÍSTICAS
+ * Punto de entrada — reemplaza al script.js monolítico original.
+ *
+ * Cada dominio vive ahora en su propio módulo (ver /src). Este archivo
+ * solo se encarga de: cargar los módulos, inicializar el estado
+ * compartido, resolver referencias DOM y registrar los listeners
+ * globales (equivalente a la antigua función initApp()).
+ */
+
+import { AppState } from "./core/state.js";
+import { ensureCacheVersion, getJSON, isCacheVersionValid } from "./core/storage.js";
+import { monthNames } from "./core/dateUtils.js";
+
+import { CityManager, setupSearch, updateCitySelector } from "./weather/citySearch.js";
+import { getWeatherData, startWeatherAutoUpdate } from "./weather/weatherApi.js";
+import { renderHourlyForecast } from "./weather/weatherRender.js";
+import { initRainEffect } from "./weather/rainEffect.js";
+
+import { renderCalendar } from "./calendar/calendarRender.js";
+import { openModal, closeModal, applyDateChange } from "./calendar/calendarModal.js";
+
+import { updateTimeAndDate } from "./clock/clock.js";
+
+import { changeTheme } from "./theme/theme.js";
+import { initBurnInWatcher } from "./theme/burnInProtection.js";
+
+import { initVoiceControl } from "./voice/voiceControl.js";
+
+// ======================================
+// FUNCIONES QUE EL HTML PUEDE SEGUIR LLAMANDO
+// ======================================
+// Si tu HTML usa atributos inline como onclick="toggleFullscreen()",
+// necesitas que la función exista en window (los módulos ES ya no
+// crean globals automáticamente). Se expone aquí explícitamente.
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+window.toggleFullscreen = toggleFullscreen;
+window.changeTheme = changeTheme; // por si el HTML lo llama inline también
+
+// calendario.html usa onclick="openModal()" / "closeModal()" / "applyDateChange()"
+// directamente en el HTML — sin esto, esos clics no hacen nada.
+window.openModal = openModal;
+window.closeModal = closeModal;
+window.applyDateChange = applyDateChange;
+
+// ======================================
+// INICIALIZACIÓN PRINCIPAL
+// ======================================
+function initApp() {
+  ensureCacheVersion();
+
+  AppState.nodes = {
+    mainTime: document.getElementById("main-time"),
+    seconds: document.getElementById("current-seconds"),
+    dayName: document.getElementById("day-name"),
+    dateNumber: document.getElementById("date-number"),
+    monthYear: document.getElementById("month-year"),
+    weekNumber: document.getElementById("week-number"),
+    moonIcon: document.getElementById("moon-icon")
+  };
+
+  setupSearch();
+  initRainEffect();
+
+  const modalMonthSelect = document.getElementById("modal-month-select");
+  if (modalMonthSelect) {
+    modalMonthSelect.innerHTML = "";
+    monthNames.forEach((m, i) => {
+      let opt = document.createElement("option");
+      opt.value = i; opt.innerText = m;
+      modalMonthSelect.appendChild(opt);
+    });
+    modalMonthSelect.value = AppState.currentDate.getMonth();
+  }
+  if (document.getElementById("modal-year-input")) document.getElementById("modal-year-input").value = AppState.currentDate.getFullYear();
+
+  document.getElementById("month-display")?.addEventListener("click", openModal);
+  document.getElementById("year-display")?.addEventListener("click", openModal);
+  document.getElementById("close-modal")?.addEventListener("click", closeModal);
+  document.getElementById("apply-date")?.addEventListener("click", applyDateChange);
+
+  const savedTheme = localStorage.getItem("userTheme") || "red-date";
+  changeTheme(savedTheme);
+
+  const themeSelect = document.getElementById("theme-select");
+  if (themeSelect) {
+    themeSelect.value = savedTheme;
+    themeSelect.addEventListener("change", (e) => changeTheme(e.target.value));
+  }
+
+  const citySelect = document.getElementById("city-select");
+  if (citySelect) {
+    const customData = getJSON("last_custom_city");
+    const savedCityId = localStorage.getItem("userCity") || "0";
+    if (savedCityId === "custom" && customData) updateCitySelector(customData);
+    else citySelect.value = savedCityId;
+    citySelect.addEventListener("change", (e) => {
+      localStorage.removeItem("weather_cache_data");
+      localStorage.setItem("userCity", e.target.value);
+      getWeatherData();
+    });
+  }
+
+  renderCalendar(AppState.currentDate.getMonth(), AppState.currentDate.getFullYear());
+  updateTimeAndDate();
+  getWeatherData();
+
+  setInterval(updateTimeAndDate, 1000);
+  startWeatherAutoUpdate();
+
+  initBurnInWatcher();
+  initVoiceControl();
+}
+
+// ======================================
+// LISTENERS GLOBALES (equivalentes a los del script original)
+// ======================================
+document.addEventListener("DOMContentLoaded", initApp);
+
+// Tabs del pronóstico horario (temp / lluvia / viento)
+document.addEventListener("click", function (e) {
+  if (!e.target.classList.contains("tab-btn")) return;
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  e.target.classList.add("active");
+
+  const type = e.target.dataset.tab;
+  AppState.forecastView.tab = type;
+
+  let cachedData = null;
+  if (isCacheVersionValid()) {
+    cachedData = getJSON("weather_cache_data");
+  }
+
+  if (cachedData) {
+    renderHourlyForecast(cachedData, type, AppState.forecastView.day);
+  }
+});

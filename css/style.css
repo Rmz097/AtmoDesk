@@ -1,0 +1,1574 @@
+/* ====================================== */
+/* 0. Configuración General y Variables   */
+/* ====================================== */
+
+:root {
+    --background-color: #f0f2f5;
+    --box-background: #ffffff;
+    --text-color-primary: #333333;
+    --text-color-secondary: #666666;
+    --red-highlight: #000;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.theme-dark {
+    --background-color: #1e1e1e;
+    --box-background: rgba(37, 37, 38, 0.8);
+    --text-color-primary: #ffffff;
+    --text-color-secondary: #b0b0b0;
+    --red-highlight: #fff;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.theme-red-date {
+    --background-color: transparent;
+    --box-background: rgba(0, 0, 0, 0.35);
+    /*--box-background: rgba(108, 108, 108, 0.02);*/
+    --text-color-primary: #f0f0f0;
+    /*--text-color-secondary: #c0c0c0;*/
+    --text-color-secondary: #d0d0d0;
+    /* antes #c0c0c0 */
+    --red-highlight: #fff;
+    /*shadow: 12px 12px 12px rgba(0, 0, 0, 0.4);*/
+    --shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+.time-box,
+.weather-summary-box,
+.date-box,
+.weather-details-box {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#clock-date-mobile {
+    display: none;
+}
+
+.mobile-corner {
+    display: none;
+}
+
+.theme-dark .date-box .calendar-info,
+.theme-red-date .date-box .calendar-info {
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.theme-red-date #current-temp {
+    color: var(--text-color-primary);
+}
+
+.theme-red-date .sensation-temp-value .temp-value {
+    color: var(--red-highlight);
+}
+
+/* ====================================== */
+/* 1. Estilos Base                         */
+/* ====================================== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Roboto', sans-serif;
+    will-change: auto;
+}
+
+body {
+    background-color: var(--background-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    transition: background-image 1.2s ease;
+}
+
+body,
+.time-box,
+.weather-summary-box,
+.date-box,
+.weather-details-box {
+    transition: background-color 0.3s, color 0.3s;
+}
+
+body::-webkit-scrollbar {
+    display: none;
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    padding: 20px;
+    display: flex;
+    gap: 20px
+}
+
+.content-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.left-column {
+    flex: 3;
+    min-width: 500px;
+}
+
+.right-column {
+    flex: 2;
+}
+
+.time-box,
+.weather-summary-box,
+.date-box,
+.weather-details-box {
+    background-color: var(--box-background);
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+    color: var(--text-color-primary);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    /*background-color: rgb(0,0,0,0.35);*/
+    flex: 1;
+}
+
+.link-subtle {
+    color: var(--text-color-secondary);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s ease, border-color 0.2s ease;
+
+    /* 🔥 CLAVE: heredar todo */
+    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: inherit;
+}
+
+.link-subtle:hover {
+    color: var(--text-color-primary);
+}
+
+/* ====================================== */
+/* 2. Caja de Hora (PRECISIÓN APLICADA)   */
+/* ====================================== */
+
+.time-box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 180px;
+}
+
+#current-time {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--text-color-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+#main-time {
+    font-size: 8rem;
+    font-weight: 900;
+}
+
+#current-seconds {
+    font-size: 3rem;
+    font-weight: 700;
+}
+
+.separator {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--text-color-primary);
+    line-height: 1;
+}
+
+.update-toast {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    z-index: 1000;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(5px);
+}
+
+/* ====================================== */
+/* 3. Caja de Clima Resumen               */
+/* ====================================== */
+
+.weather-summary-box {
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.location {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-color-primary);
+    margin-bottom: 5px;
+}
+
+/* Ícono de bandera (librería flag-icons) en vez del emoji de bandera:
+   el emoji depende de fuentes del sistema operativo y en Windows/Linux
+   muchas veces no se ve (cae de respaldo al código "MX" en texto). El
+   ícono SVG se ve igual en cualquier navegador/SO. */
+.location-flag {
+    display: inline-block;
+    vertical-align: -2px;
+    margin-left: 12px;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+
+.update-time {
+    font-size: 0.9rem;
+    color: var(--text-color-secondary);
+    margin-bottom: 15px;
+}
+
+.temp-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 10px;
+}
+
+#current-temp {
+    font-size: 4rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--text-color-primary);
+}
+
+.weather-icon-desc {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.2;
+}
+
+.weather-icon {
+    font-size: 2.5rem;
+    margin-bottom: 5px;
+    color: var(--text-color-primary);
+}
+
+#weather-description {
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--text-color-secondary);
+}
+
+.temp-min-max {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-color-secondary);
+}
+
+/* ====================================== */
+/* 4. Caja de Fecha y Calendario          */
+/* ====================================== */
+
+.date-box {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 30px 20px;
+    align-self: stretch;
+    min-height: 380px;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+#day-name {
+    text-transform: uppercase;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+#date-number {
+    font-size: 8rem;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+#month-year {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-top: 10px;
+    margin-bottom: 20px;
+}
+
+.calendar-info {
+    width: 100%;
+    padding-top: 15px;
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.calendar-info div {
+    margin: 5px 0;
+}
+
+#week-info {
+    font-weight: 700;
+    text-align: center;
+}
+
+#moon-phase {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 400;
+}
+
+#moon-icon {
+    font-size: 1.5rem;
+}
+
+/* ====================================== */
+/* 5. Caja de Detalles del Clima          */
+/* ====================================== */
+
+.weather-details-box {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+}
+
+.sensation-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--background-color);
+}
+
+.sensation-label {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-color-primary);
+}
+
+.sensation-temp-value {
+    text-align: right;
+    font-size: 1rem;
+    color: var(--text-color-secondary);
+    line-height: 1.2;
+}
+
+.sensation-temp-value .temp-value {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--red-highlight);
+}
+
+.sun-times-container {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 20px;
+}
+
+.sun-times {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text-color-secondary);
+}
+
+.sun-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.sun-value {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 0.9rem;
+}
+
+.sun-value span {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--text-color-primary);
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    /*gap: 15px 30px;*/
+    gap: 20px 40px;
+}
+
+.detail-row {
+    display: flex;
+    align-items: center;
+    /*padding: 5px 0;*/
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.detail-row:nth-last-child(-n + 2) {
+    border-bottom: none;
+}
+
+.detail-icon {
+    font-size: 1.4rem;
+    margin-right: 10px;
+    width: 20px;
+    text-align: center;
+    color: var(--text-color-secondary);
+}
+
+.detail-label {
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--text-color-secondary);
+    flex-grow: 1;
+    text-align: left;
+    margin-right: 5px;
+}
+
+.detail-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-color-primary);
+    text-align: right;
+    width: 100px;
+    font-variant-numeric: tabular-nums;
+}
+
+#moon-phase-detail {
+    text-align: center;
+    width: 100%;
+}
+
+.letter-min {
+    font-size: 0.6rem;
+}
+
+/* ====================================== */
+/* 6. Calidad del Aire (Ajustado)         */
+/* ====================================== */
+
+/* Contenedor principal: Centrado vertical y alineación proporcional */
+.weather-flex-container {
+    display: flex;
+    align-items: center;
+    /* Centrado vertical real entre Clima y AQI */
+    justify-content: flex-start;
+    gap: 50px;
+    /* Espacio proporcional para moverlo a la derecha */
+    margin-top: 15px;
+    width: 100%;
+}
+
+/* Bloque del Clima: Evita que colapse */
+.weather-main-info {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Bloque AQI: Centrado vertical y herencia de temas */
+.aqi-container {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    border-left: 2px solid rgba(255, 255, 255, 0.35);
+    /* Línea adaptativa */
+    padding-left: 30px;
+    /* Desplazamiento visual a la derecha */
+    height: 100px;
+    /* Altura para match con el bloque de temperatura */
+}
+
+/* Encabezado con Icono */
+.aqi-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2px;
+}
+
+.aqi-icon {
+    font-size: 1.4rem;
+    color: var(--red-highlight);
+    /* Sigue el color de destaque de tus temas */
+    opacity: 0.9;
+}
+
+.aqi-label {
+    font-size: 1rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-color-secondary);
+}
+
+/* Valor Numérico Principal */
+
+.aqi-value {
+    font-size: 3.2rem;
+    /* Tamaño grande para "Buena" */
+    font-weight: 900;
+    line-height: 1;
+    margin: 5px 0;
+    letter-spacing: -1px;
+    /* Look más moderno */
+    color: var(--text-color-primary);
+}
+
+/* Descripción (Buena, Mala, etc.) */
+.aqi-desc {
+    font-size: 0.85rem;
+    /* Texto de salud más pequeño y discreto */
+    font-weight: 700;
+    margin-top: 2px;
+    opacity: 0.9;
+    color: var(--text-color-secondary);
+    overflow-wrap: break-word;
+
+}
+
+/* Ajustes para Temas AMOLED (Mejora de contraste) */
+.theme-amoled .aqi-container,
+.theme-amoled-pro .aqi-container {
+    border-left: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.theme-amoled-pro .aqi-value {
+    color: #afafaf;
+    /* Match con el gris pro de tu tema */
+}
+
+@media (max-width: 600px) {
+
+    /* Permitimos que los elementos se apilen uno debajo de otro */
+    .weather-flex-container {
+        flex-direction: column;
+        align-items: flex-start;
+        /* Alineado a la izquierda como el resto */
+        gap: 20px;
+        /* Reducimos el espacio entre bloques */
+        margin-top: 15px;
+    }
+
+    /* Quitamos la línea vertical y el padding lateral en móviles */
+    .aqi-container {
+        border-left: none;
+        /* Quitamos la línea para que no se vea rara */
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        /* Opcional: una línea horizontal sutil */
+        padding-left: 0;
+        padding-top: 15px;
+        height: auto;
+        /* Que crezca según el contenido */
+        width: 100%;
+        /* Que ocupe todo el ancho disponible */
+    }
+
+    /* Ajustamos el tamaño de la letra para que no sea gigante en el cel */
+    .aqi-value {
+        font-size: 2.2rem;
+        margin: 2px 0;
+    }
+
+    .aqi-desc {
+        font-size: 0.9rem;
+        max-width: 100%;
+        /* Para que el texto de salud no se corte */
+    }
+}
+
+
+body.theme-dark,
+body.theme-light,
+body.theme-amoled,
+body.theme-amoled-pro {
+    background-image: none !important;
+}
+
+/* ====================================== */
+/* 6. Controles                           */
+/* ====================================== */
+
+.dashboard-controls {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    padding: 15px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 9999;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    opacity: 0.2;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.dashboard-controls:hover {
+    opacity: 1;
+    transform: translateY(-5px);
+}
+
+.control-group label {
+    display: block;
+    font-size: 11px;
+    color: #ccc;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.dashboard-controls select {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 6px;
+    border-radius: 5px;
+    outline: none;
+    cursor: pointer;
+}
+
+.dashboard-controls select option {
+    background: #222;
+    color: white;
+}
+
+.btn-fullscreen {
+    background: #fff;
+    color: #000;
+    border: none;
+    padding: 8px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.btn-fullscreen:hover {
+    background: #eee;
+}
+
+/* ====================================== */
+/* 7. Fullscreen y Responsive             */
+/* ====================================== */
+
+/* Aplicamos overflow: hidden para ocultar barras de desplazamiento en modo nativo */
+:fullscreen {
+    overflow: hidden !important;
+}
+
+:fullscreen .container {
+    transform: scale(1.13);
+    transform-origin: center center;
+}
+
+:-webkit-full-screen .container {
+    transform: scale(1.13);
+    transform-origin: center center;
+}
+
+:-moz-full-screen .container {
+    transform: scale(1.13);
+    transform-origin: center center;
+}
+
+body.fullscreen-mode {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden !important;
+    /* Quita la barra de desplazamiento */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+body.fullscreen-mode .container {
+    transform: scale(1.1);
+    transform-origin: center center;
+}
+
+:fullscreen .dashboard-controls {
+    display: none;
+}
+
+.clock-location {
+    display: none;
+}
+
+@media (max-width: 1024px) {
+    .container {
+        width: 95%;
+        padding: 15px;
+        flex-direction: column;
+    }
+
+    .left-column,
+    .right-column {
+        flex: 1 1 100%;
+        min-width: unset;
+    }
+
+    #main-time,
+    #current-seconds,
+    .separator,
+    #date-number {
+        font-size: 6rem;
+    }
+
+    #current-seconds,
+    .separator {
+        font-size: 2.5rem;
+    }
+
+    #month-year {
+        font-size: 1.2rem;
+    }
+
+    .date-box {
+        min-height: 300px;
+    }
+
+    .detail-value {
+        width: 80px;
+    }
+}
+
+@media (max-width: 1024px) and (orientation: landscape) {
+
+    /* ===== Layout general ===== */
+    body {
+        height: 100dvh;
+        overflow: hidden;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .container {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+
+        padding: 0;
+        transform: none !important;
+    }
+
+    /* ===== Ocultar tarjetas ===== */
+    .weather-summary-box,
+    .weather-details-box,
+    .date-box {
+        display: none;
+    }
+
+    /* ===== Reloj fullscreen ===== */
+    .time-box {
+        flex: 1;
+        height: 90dvh;
+        min-height: 90dvh;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        padding: 0;
+
+        /* 🔥 Ajuste fino de centrado */
+        transform: translateY(-6vh);
+    }
+
+    #main-time,
+    #current-seconds,
+    .separator {
+        display: inline-block;
+        vertical-align: middle;
+        line-height: 1;
+    }
+
+    #main-time {
+        font-size: clamp(7rem, 21vw, 12rem);
+    }
+
+    #current-seconds,
+    .separator {
+        font-size: clamp(2.3rem, 5.5vw, 3.5rem);
+    }
+
+    /* ===== Fecha ===== */
+    #current-date-full,
+    #clock-date-mobile {
+        display: block;
+        margin-top: 10px;
+
+        font-size: 1rem;
+        font-weight: 500;
+
+        color: var(--text-color-secondary);
+
+        text-align: center;
+        letter-spacing: 0.5px;
+        opacity: 0.9;
+    }
+
+    /* ===== Fullscreen fix ===== */
+    :fullscreen .container,
+    :-webkit-full-screen .container,
+    :-moz-full-screen .container,
+    body.fullscreen-mode .container {
+        transform: none !important;
+    }
+
+    /* ===== Datos esquinas ===== */
+
+    .time-box {
+        position: relative;
+    }
+
+    .mobile-corner {
+        display: block;
+        position: absolute;
+
+        font-size: 0.9rem;
+        font-weight: 600;
+
+        color: var(--text-color-secondary);
+
+        opacity: 0.9;
+        letter-spacing: 0.4px;
+
+        z-index: 5;
+    }
+
+    /* Temperatura -> izquierda */
+    .mobile-temp {
+        left: 18px;
+        top: 18px;
+        font-size: 2rem;
+    }
+
+    .mobile-air {
+        right: 18px;
+        top: 18px;
+
+        text-align: right;
+    }
+
+    .clock-location {
+        display: block;
+        margin-top: 4px;
+        font-size: 1rem;
+        font-weight: 500;
+        text-align: center;
+        color: var(--text-color-secondary);
+        opacity: 0.85;
+        letter-spacing: 0.3px;
+    }
+
+    .mobile-corner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mobile-weather-icon {
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.mobile-air-icon {
+    font-size: 1rem;
+}
+
+.mobile-temp-text,
+.mobile-air-text {
+    display: inline-block;
+}
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+    .container {
+        padding: 10px;
+    }
+
+    /* Reloj más grande que antes (era fijo en 4rem), pero fluido:
+       crece con el ancho de pantalla y nunca pasa de 7rem, así no se
+       desborda en el celular más angosto ni se ve exagerado en uno
+       más ancho. */
+    #main-time {
+        font-size: clamp(4.5rem, 18vw, 7rem);
+    }
+
+    #current-seconds,
+    .separator {
+        font-size: clamp(1.8rem, 7vw, 2.6rem);
+    }
+
+    /* Resguardo: si aun así el reloj llegara a no caber en una fila
+       en el celular más angosto, que baje los segundos a una segunda
+       línea en vez de desbordar horizontalmente la caja. */
+    #current-time {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    #current-temp {
+        font-size: 3rem;
+    }
+
+    .weather-icon {
+        font-size: 2rem;
+    }
+
+    #date-number {
+        font-size: 4rem;
+    }
+
+    #month-year {
+        font-size: 1rem;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .details-grid .detail-row {
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .details-grid .detail-row:last-child {
+        border-bottom: none;
+    }
+
+    body {
+        display: block;
+    }
+
+    .container {
+        margin-bottom: 80px;
+    }
+}
+
+.theme-red-date #current-seconds,
+.theme-red-date .separator {
+    color: #7b7b7b;
+}
+
+.flash-cache {
+    animation: flash-green 1s ease-out;
+}
+
+@keyframes flash-green {
+    0% {
+        color: #2ecc71;
+        font-weight: bold;
+        transform: scale(1.05);
+    }
+
+    100% {
+        color: inherit;
+        font-weight: normal;
+        transform: scale(1);
+    }
+}
+
+/* ====================================== */
+/* 8. Estilos del Buscador                */
+/* ====================================== */
+
+.search-box {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto 15px auto;
+    z-index: 1001;
+}
+
+#city-input {
+    width: 100%;
+    padding: 12px 44px 12px 20px;
+    background-color: var(--box-background);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 25px;
+    color: var(--text-color-primary);
+    font-size: 1rem;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: var(--shadow);
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+#city-input:focus {
+    border-color: var(--red-highlight);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+}
+
+.clear-search-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 26px;
+    height: 26px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text-color-primary);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.clear-search-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.clear-search-btn.visible {
+    display: flex;
+}
+
+.results-list {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background-color: #222;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: var(--shadow);
+    max-height: 280px;
+    overflow-y: auto;
+    display: none;
+}
+
+.result-item {
+    padding: 12px 20px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    transition: background 0.2s ease;
+}
+
+.result-item:last-child {
+    border-bottom: none;
+}
+
+.result-item .city-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: white;
+}
+
+.result-item .region-name,
+.result-item .country-info,
+.result-item .region-state {
+    font-size: 0.8rem;
+    color: #ccc;
+}
+
+.result-item:hover,
+.result-item-active {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    cursor: pointer;
+}
+
+.results-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.results-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+    .search-box {
+        max-width: 100%;
+        padding: 0 10px;
+    }
+}
+
+.result-item-active {
+    background-color: rgb(0, 111, 185) !important;
+    cursor: pointer;
+}
+
+/* ====================================== */
+/* 10. AMOLED PRO 24/7 - Ultra Minimal    */
+/* ====================================== */
+
+.theme-amoled-pro {
+    --background-color: #000000;
+    --box-background: #000000;
+    --text-color-primary: #bfbfbf;
+    --text-color-secondary: #7a7a7a;
+    --red-highlight: #afafaf;
+    --shadow: none;
+}
+
+/* Fondo totalmente negro real */
+.theme-amoled-pro body {
+    background: #000000;
+}
+
+/* Eliminamos efectos glass y sombras */
+.theme-amoled-pro .time-box,
+.theme-amoled-pro .weather-summary-box,
+.theme-amoled-pro .date-box,
+.theme-amoled-pro .weather-details-box {
+    background-color: #000000;
+    box-shadow: none;
+    border: none;
+    backdrop-filter: none;
+}
+
+/* Reducimos contraste de textos */
+.theme-amoled-pro #main-time {
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #afafaf;
+}
+
+.theme-amoled-pro #current-seconds,
+.theme-amoled-pro .separator {
+    color: #555;
+}
+
+/* Fecha menos dominante */
+.theme-amoled-pro #date-number {
+    color: #cfcfcf;
+    opacity: 0.85;
+}
+
+/* Clima más discreto */
+.theme-amoled-pro #current-temp {
+    color: #afafaf;
+}
+
+.theme-amoled-pro .detail-row,
+.theme-amoled-pro .sensation-row {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+/* Quitamos bordes innecesarios */
+.theme-amoled-pro .details-grid .detail-row:last-child {
+    border-bottom: none;
+}
+
+/* Controles muy discretos */
+.theme-amoled-pro .dashboard-controls {
+    background: rgba(0, 0, 0, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+/* Buscador */
+.theme-amoled-pro #city-input {
+    background: #000000;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+}
+
+@keyframes oled-pro-shift {
+    0% {
+        transform: translate(0px, 0px);
+    }
+
+    20% {
+        transform: translate(1px, 0px);
+    }
+
+    40% {
+        transform: translate(1px, 1px);
+    }
+
+    60% {
+        transform: translate(0px, 1px);
+    }
+
+    80% {
+        transform: translate(-1px, 0px);
+    }
+
+    100% {
+        transform: translate(0px, 0px);
+    }
+}
+
+.theme-amoled-pro .container {
+    /*animation: oled-pro-shift 180s infinite linear;*/
+    animation: oled-pro-shift 600s infinite linear;
+}
+
+/* ====================================== */
+/* Estilos del Switch (Checkbox)          */
+/* ====================================== */
+
+/* Contenedor del switch */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 38px;
+    height: 20px;
+    flex-shrink: 0;
+    /* Evita que se deforme */
+}
+
+/* Ocultar el checkbox original */
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+/* El fondo del slider */
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.1);
+    transition: .4s;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* El círculo (bolita) del switch */
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 2px;
+    bottom: 2px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Color cuando está activo (usa tu variable de resaltado) */
+input:checked+.slider {
+    background-color: var(--red-highlight);
+    border-color: var(--red-highlight);
+}
+
+/* Movimiento de la bolita al activarse */
+input:checked+.slider:before {
+    transform: translateX(18px);
+}
+
+/* Ajuste específico para el tema AMOLED PRO (más discreto) */
+.theme-amoled-pro .slider {
+    background-color: #222;
+    border: 1px solid #444;
+}
+
+.theme-amoled-pro input:checked+.slider {
+    background-color: #555;
+}
+
+.voice-control-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 5px;
+    padding: 5px 0;
+}
+
+.control-label-text {
+    font-size: 13px;
+    color: var(--text-color-secondary);
+}
+
+/* ====================================== */
+/* 11. Pronóstico Horario (Contenedor Unificado) */
+/* ====================================== */
+
+.hourly-tabs {
+    margin-top: 20px;
+    width: 100%;
+}
+
+/* Pestañas estilo Google */
+.tab-buttons {
+    display: flex;
+    gap: 25px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-left: 5px;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    padding: 10px 0;
+    color: var(--text-color-secondary);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.3s ease;
+}
+
+.tab-btn.active {
+    color: var(--text-color-primary);
+}
+
+.tab-btn.active::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: #FFCC00;
+    border-radius: 2px 2px 0 0;
+}
+
+/* Contenedor General Único con Scroll */
+.hourly-container {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    width: 100%;
+    white-space: nowrap;
+    padding: 15px 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    gap: 0;
+    /* Para Firefox */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+/* Personalización de la barra de desplazamiento (Scrollbar Discreta) */
+.hourly-container::-webkit-scrollbar {
+    height: 5px;
+    /* Barra delgada */
+}
+
+.hourly-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.hourly-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    /* Color minimalista */
+    border-radius: 10px;
+}
+
+.hourly-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+/* Items individuales (Celdas de la barra) */
+.hourly-item {
+    flex: 0 0 90px;
+    /* Evita que se encojan y mantiene el scroll */
+    min-width: 90px;
+    height: 110px;
+    text-align: center;
+    padding: 10px 5px;
+    background: transparent;
+    border: none;
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    transition: background 0.3s ease;
+}
+
+.hourly-item:last-child {
+    border-right: none;
+}
+
+.hourly-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* Hora actual dentro del pronóstico por hora — mismo acento que ya
+   usa la pestaña activa (#FFCC00), para mantener consistencia visual. */
+.hourly-item.current-hour {
+    background: rgba(255, 204, 0, 0.12);
+    border-radius: 10px;
+    position: relative;
+}
+
+.hourly-item.current-hour .hour {
+    color: #FFCC00;
+    font-weight: 800;
+}
+
+.hourly-item.current-hour::after {
+    content: "";
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #FFCC00;
+}
+
+.hour {
+    font-size: 0.75rem;
+    color: var(--text-color-secondary);
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.value {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text-color-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.unit {
+    font-size: 0.75rem;
+    opacity: 0.7;
+    margin-left: 2px;
+}
+
+/*================*/
+#main-time,
+#current-seconds,
+#date-number {
+    will-change: contents;
+}
+
+#main-time,
+#current-seconds {
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.temp-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    position: relative;
+    margin-top: 10px;
+}
+
+.temp-current {
+    width: 12px;
+    height: 12px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+}
+
+#rain-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 1s ease;
+}
+
+.rain-active #rain-canvas {
+    opacity: 1;
+}
+
+#sky-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.wind-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 70px;
+}
+
+.wind-speed {
+    font-size: 14px;
+    font-weight: 600;
+    color: #dfe6ee;
+}
+
+.wind-arrow {
+    font-size: 34px;
+    color: #cfd8e3;
+    line-height: 1;
+    transition: transform .3s ease;
+    display: inline-block;
+    transform-origin: center;
+}
+
+.hourly-weather-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+}

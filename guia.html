@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Inteligente del Clima</title>
+    <link rel="stylesheet" href="./css/guia.css">
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="./img/icon.ico" />
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="logo">
+        <img src="./img/logo.png" alt="Logo AtmoDesk" class="logo-img">
+        <span>Manual AtmoDesk</span>
+    </div>
+    <ul class="nav-links">
+        <li><a href="./index.html">Página principal</a></li>
+        <li><a href="#interfaz">Módulos</a></li>
+        <li><a href="#metodo-rapido">Método Rápido</a></li>
+        <li><a href="#variables">Variables</a></li>
+        <li><a href="#vida-diaria">Vida Diaria</a></li>
+    </ul>
+</nav>
+
+    <header class="hero">
+        <h1>Guía Inteligente del Clima</h1>
+        <p>Aprende a interpretar el clima como un meteorólogo: entiende el bochorno, si conviene salir, hacer ejercicio
+            o protegerte del sol.</p>
+    </header>
+
+    <main class="container">
+
+        <!-- MÓDULOS DE LA INTERFAZ -->
+        <section id="interfaz" class="manual-section">
+            <h2>1. Módulos del Dashboard</h2>
+            <div class="grid-cards-2col">
+                <article class="card">
+                    <span class="badge">Módulo 1</span>
+                    <h3>Vista Principal</h3>
+                    <p>Muestra temperatura actual, condición del cielo, ciudad, última actualización, calidad del aire,
+                        fecha completa y reloj digital en tiempo real.</p>
+                </article>
+                <article class="card">
+                    <span class="badge">Módulo 2</span>
+                    <h3>Línea de Tiempo Horaria</h3>
+                    <p>Pestañas conmutables entre <strong>Temperatura</strong>, <strong>Precipitación</strong> (%) y
+                        <strong>Viento</strong> (km/h y dirección) hora por hora.</p>
+                </article>
+                <article class="card">
+                    <span class="badge">Módulo 3</span>
+                    <h3>Pronóstico de 7 Días</h3>
+                    <p>Tarjetas semanales con estado del cielo, probabilidad de lluvia y temperaturas máximas/mínimas
+                        proyectadas.</p>
+                </article>
+                <article class="card">
+                    <span class="badge">Módulo 4</span>
+                    <h3>Calendario</h3>
+                    <p>Muestra los días del mes y año actual, anteriores y posteriores</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- MÉTODO RÁPIDO Y REGLAS CLAVE -->
+        <section id="metodo-rapido" class="manual-section">
+            <h2>2. Método Rápido de Interpretación</h2>
+            <div class="grid-cards-2col">
+                <article class="card highlight-card">
+                    <h3>⚡ Reglas Directas</h3>
+                    <ul class="rule-list">
+                        <li><span>Punto de rocío &gt; 20°C</span> <strong class="tag tag-warn">Bochorno</strong></li>
+                        <li><span>Índice UV ≥ 6</span> <strong class="tag tag-gold">Protección solar</strong></li>
+                        <li><span>Lluvia ≥ 60%</span> <strong class="tag tag-info">Lleva paraguas</strong></li>
+                        <li><span>Viento ≥ 30 km/h</span> <strong class="tag tag-warn">Molesto</strong></li>
+                        <li><span>Visibilidad &lt; 5 km</span> <strong class="tag tag-danger">Precaución</strong></li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>🌧️ Probabilidad de Lluvia</h3>
+                    <ul class="ranges">
+                        <li><strong>0–20%:</strong> Muy poco probable</li>
+                        <li><strong>30–50%:</strong> Podría llover</li>
+                        <li><strong>60–80%:</strong> Probable (lleva paraguas)</li>
+                        <li><strong>90–100%:</strong> Casi seguro</li>
+                    </ul>
+                    <div class="callout warning">
+                        ⚠️ Con lluvia ≥ 70% evita ropa clara o tenis delicados. En tormentas evita actividades al aire
+                        libre.
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- DESGLOSE DE VARIABLES EN 2 COLUMNAS -->
+        <section id="variables" class="manual-section">
+            <h2>3. Desglose de Parámetros Meteorológicos</h2>
+            <div class="grid-cards-2col">
+
+                <!-- PUNTO DE ROCÍO -->
+                <article class="card">
+                    <h3>💦 Punto de Rocío (El más importante)</h3>
+                    <p class="desc">Indica qué tan húmedo se siente realmente el aire y explica el bochorno.</p>
+                    <ul class="ranges">
+                        <li><strong>≤ 10°C:</strong> Aire seco</li>
+                        <li><strong>10–15°C:</strong> Muy agradable</li>
+                        <li><strong>16–18°C:</strong> Algo húmedo</li>
+                        <li><strong>19–21°C:</strong> Húmedo</li>
+                        <li><strong>22–24°C:</strong> Muy húmedo</li>
+                        <li><strong>≥ 25°C:</strong> Sofocante</li>
+                    </ul>
+                    <div class="callout info">
+                        💡 Si el punto de rocío supera los 20°C, el cuerpo batalla para enfriarse mediante el sudor.
+                    </div>
+                </article>
+
+                <!-- ÍNDICE UV -->
+                <article class="card">
+                    <h3>☀️ Índice UV</h3>
+                    <p class="desc">Mide la intensidad y peligro de la radiación solar.</p>
+                    <ul class="ranges">
+                        <li><strong>0–2:</strong> Bajo</li>
+                        <li><strong>3–5:</strong> Moderado</li>
+                        <li><strong>6–7:</strong> Alto (Usar bloqueador)</li>
+                        <li><strong>8–10:</strong> Muy alto (Evitar sol prolongado)</li>
+                        <li><strong>11+:</strong> Extremo (Buscar sombra constante)</li>
+                    </ul>
+                    <div class="callout warning">
+                        ☀️ Aunque esté nublado, la radiación UV puede seguir siendo alta.
+                    </div>
+                </article>
+
+                <!-- VIENTO Y VELOCIDAD -->
+                <article class="card">
+                    <h3>🌬️ Viento y Velocidad</h3>
+                    <p class="desc">Indica la intensidad de las ráfagas.</p>
+                    <ul class="ranges">
+                        <li><strong>0–10 km/h:</strong> Calmado</li>
+                        <li><strong>10–20 km/h:</strong> Brisa ligera</li>
+                        <li><strong>20–40 km/h:</strong> Moderado</li>
+                        <li><strong>40–60 km/h:</strong> Fuerte</li>
+                        <li><strong>60+ km/h:</strong> Peligroso</li>
+                    </ul>
+                    <div class="callout danger">
+                        🚨 <strong>Peligro (&ge; 60 km/h):</strong> Puede provocar caída de ramas, desprendimiento de
+                        láminas/objetos y dificultar el control de vehículos en carretera.
+                    </div>
+                </article>
+
+                <!-- DIRECCIÓN DEL VIENTO (8 DIRECCIONES) -->
+                <article class="card">
+                    <h3>🧭 Dirección del Viento (Flechas)</h3>
+                    <p class="desc">La flecha apunta hacia la dirección donde se desplaza el aire:</p>
+                    <ul class="ranges">
+                        <li><strong>⬆️ Apunta arriba (N):</strong> Hacia el Norte (Viento del Sur)</li>
+                        <li><strong>↗️ Apunta arriba-derecha (NE):</strong> Hacia el Noreste</li>
+                        <li><strong>➡️ Apunta a la derecha (E):</strong> Hacia el Este (Viento del Oeste)</li>
+                        <li><strong>↘️ Apunta abajo-derecha (SE):</strong> Hacia el Sureste</li>
+                        <li><strong>⬇️ Apunta abajo (S):</strong> Hacia el Sur (Viento del Norte)</li>
+                        <li><strong>↙️ Apunta abajo-izquierda (SO):</strong> Hacia el Suroeste</li>
+                        <li><strong>⬅️ Apunta a la izquierda (O):</strong> Hacia el Oeste (Viento del Este)</li>
+                        <li><strong>↖️ Apunta arriba-izquierda (NO):</strong> Hacia el Noroeste</li>
+                    </ul>
+                    <div class="callout info">
+                        💡 Identifica si el viento trae aire frío del Norte, humedad cálida del mar o sequedad.
+                    </div>
+                </article>
+
+                <!-- SENSACIÓN TÉRMICA -->
+                <article class="card">
+                    <h3>🌡️ Sensación Térmica</h3>
+                    <p class="desc">Temperatura percibida. Modificada por humedad, viento y radiación solar.</p>
+                    <ul class="bullet-list">
+                        <li><strong>Mayor que la real:</strong> Alta humedad / Calor.</li>
+                        <li><strong>Menor que la real:</strong> Viento / Frío.</li>
+                    </ul>
+                    <div class="callout danger">
+                        🥵 Si la sensación es 3–5°C mayor a la real, sentirás fatiga mucho más rápido.
+                    </div>
+                </article>
+
+                <!-- CALIDAD DEL AIRE -->
+                <article class="card">
+                    <h3>😷 Calidad del Aire</h3>
+                    <p class="desc">Nivel de contaminación del ambiente.</p>
+                    <ul class="ranges">
+                        <li><strong>Excelente / Buena:</strong> Sin riesgo. Ideal para exteriores.</li>
+                        <li><strong>Moderada:</strong> Molestias leves en personas muy sensibles.</li>
+                        <li><strong>Mala:</strong> Reducir ejercicio intenso al aire libre.</li>
+                        <li><strong>Muy mala / Extremada:</strong> Permanecer en interiores.</li>
+                    </ul>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- APLICACIÓN EN LA VIDA DIARIA -->
+        <section id="vida-diaria" class="manual-section">
+            <h2>4. Cómo Usar el Clima en tu Vida Diaria</h2>
+            <div class="grid-cards-2col">
+                <article class="card">
+                    <h3>👕 Cómo Vestirte</h3>
+                    <ul class="bullet-list">
+                        <li><strong>Rocío alto:</strong> Ropa ligera y transpirable.</li>
+                        <li><strong>Viento fuerte:</strong> Chamarra o rompevientos ligero.</li>
+                        <li><strong>UV alto:</strong> Gorra, gafas de sol y bloqueador.</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>🏃 Ejercicio</h3>
+                    <ul class="bullet-list">
+                        <li><strong>Mañana:</strong> Mejor horario (menor UV y radiación).</li>
+                        <li><strong>Rocío alto:</strong> Provoca fatiga prematura.</li>
+                        <li><strong>Mala calidad de aire:</strong> Entrenar en interiores.</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>🌳 Actividades al Aire Libre</h3>
+                    <ul class="bullet-list">
+                        <li><strong>Viento moderado:</strong> Clima agradable.</li>
+                        <li><strong>Atardecer:</strong> Momento ideal para caminatas.</li>
+                        <li><strong>Lluvia &gt; 50%:</strong> Evaluar cancelación de eventos.</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>🏠 En Casa</h3>
+                    <ul class="bullet-list">
+                        <li><strong>Humedad alta constante:</strong> Riesgo de moho.</li>
+                        <li><strong>Mucho calor:</strong> Ventilar en la mañana/noche.</li>
+                        <li><strong>Rocío alto:</strong> Encender ventilador o aire acondicionado.</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="dashboard-footer">
+        <p>Diseñado y desarrollado por <strong>RMZ</strong></p>
+    </footer>
+
+</body>
+
+</html>
