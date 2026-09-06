@@ -111,29 +111,30 @@ export function classifyWeather(score, isDay) {
   };
 }
 
-// weather_code de Open-Meteo: 51+ ya es un fenómeno activo (llovizna,
-// lluvia, nieve, chubascos, tormenta) — no solo "está nublado". Ver la
-// tabla completa en weatherCodes.js.
-const ACTIVE_PRECIPITATION_MIN_CODE = 51;
+// ======================================
+// PUNTAJE DE LLUVIA CONSENSUADO (0-100)
+// ======================================
+// En vez de reglas sueltas ("si el código A o el código B..."), cada
+// fuente da su propia opinión como un número de 0 a 100 ("qué tan
+// segura está de que hay/habrá lluvia"), y luego:
+//   - Si AMBAS fuentes tienen opinión → se promedian.
+//   - Si SOLO UNA tiene opinión (la otra falló, o no tiene dato para
+//     ese punto, como los días 4-7 fuera de la ventana gratuita de
+//     WeatherAPI.com) → se usa esa sola, sin promediar con nada. Esto
+//     es el respaldo automático: en cuanto la fuente caída vuelva a
+//     responder (en la siguiente actualización, sin que nadie tenga
+//     que hacer nada), automáticamente vuelve a promediarse con la
+//     otra.
+// El mismo sistema se usa para actual, por hora y por día.
 
-// Milímetros mínimos para considerar una lectura de Open-Meteo como
-// lluvia real. Solo se usa como RESPALDO cuando WeatherAPI.com no
-// tiene dato disponible (falló, o el día está fuera de su ventana
-// gratuita de 3 días) — con WeatherAPI.com disponible, se prioriza su
-// condition_code (ver más abajo), que es mucho más fiable que cruzar
-// milímetros crudos: para llovizna ligera, los mm de AMBOS modelos
-// suelen leer ~0 (es una cantidad físicamente muy pequeña de detectar
-// en un modelo numérico), así que exigir mm medibles produce falsos
-// negativos — el propio código de condición ya resuelve eso.
-const MIN_MEASURABLE_MM_INSTANT = 0.1;
-const MIN_MEASURABLE_MM_DAILY = 1.0;
+const ACTIVE_PRECIPITATION_MIN_CODE = 51; // Open-Meteo: 51+ = fenómeno activo
+const SEVERE_CODE_MIN = 95; // Open-Meteo: 95+ = tormenta
 
-// Códigos de condición de WeatherAPI.com (los mismos que usan apps
-// como Google Clima/Meteored) que representan un fenómeno de
-// precipitación CONFIRMADO ahora mismo — no una posibilidad ("Patchy
-// rain possible" = 1063, "Thundery outbreaks possible" = 1087, etc.,
-// que se excluyen a propósito: esas son probabilidades de pronóstico,
-// no "está lloviendo").
+const RAIN_SCORE_THRESHOLD = 50;
+
+// Códigos de WeatherAPI.com que representan un fenómeno YA CONFIRMADO
+// ahora mismo (llovizna, lluvia, nieve, chubascos, tormenta) — no una
+// posibilidad de pronóstico.
 const WEATHERAPI_ACTIVE_PRECIP_CODES = new Set([
   1114, 1117, // nieve con viento / ventisca
   1150, 1153, 1168, 1171, // llovizna (ligera, densa, gélida)
@@ -149,38 +150,70 @@ const WEATHERAPI_ACTIVE_PRECIP_CODES = new Set([
   1273, 1276, 1279, 1282 // tormenta con lluvia/nieve
 ]);
 
+// Códigos "posibles"/de baja confianza — el propio WeatherAPI.com los
+// usa quiere decir "podría pasar", no "va a pasar". Se les pone un
+// tope bajo aunque la probabilidad reportada sea alta, para no tratar
+// una posibilidad dispersa como lluvia confirmada (esto fue lo que
+// causaba lluvia "toda la semana" con probabilidades de 20-30%).
+const WEATHERAPI_POSSIBLE_CODES = new Set([1063, 1066, 1069, 1072, 1087]);
+
+// Dentro de "activo", estos ya son severos de por sí (tormenta fuerte,
+// nieve intensa) — se tratan como certeza casi total.
+const WEATHERAPI_SEVERE_CODES = new Set([1117, 1192, 1195, 1201, 1225, 1273, 1276, 1279, 1282]);
+
 /**
- * ¿Confirma alguna fuente que hay lluvia/nieve activa ahora mismo?
- * Prioriza los CÓDIGOS de condición de cada fuente (clasificaciones ya
- * resueltas por cada proveedor con su propio criterio — observaciones,
- * radar, modelo) en vez de comparar milímetros crudos entre sí, que es
- * mucho más ruidoso para intensidades ligeras.
+ * Puntaje de lluvia (0-100) según Open-Meteo, para UN punto (actual,
+ * una hora, o un día). `probability` es la probabilidad YA MEZCLADA
+ * entre ambas fuentes (se reutiliza como señal de apoyo).
  */
-function isConfirmedRain(omCode, waConditionCode, precipOM, minMmFallback) {
-  const omCodeConfirms = (omCode ?? 0) >= ACTIVE_PRECIPITATION_MIN_CODE;
-  if (omCodeConfirms) return true;
+function omRainScore(code, precipMm, probability) {
+  if (code == null) return null; // Open-Meteo no tiene dato aquí
 
-  const waCodeConfirms = waConditionCode != null && WEATHERAPI_ACTIVE_PRECIP_CODES.has(waConditionCode);
-  if (waCodeConfirms) return true;
+  if (code >= SEVERE_CODE_MIN) return 100; // tormenta: certeza casi total
+  if (code >= ACTIVE_PRECIPITATION_MIN_CODE) return Math.max(65, probability ?? 65);
+  if ((precipMm ?? 0) > 0) return Math.max(50, probability ?? 50);
 
-  // Sin código de WeatherAPI.com disponible (falló, o fuera de su
-  // ventana de 3 días): como respaldo, se confía en los mm que sí
-  // reporta Open-Meteo por su cuenta.
-  if (waConditionCode == null && (precipOM ?? 0) >= minMmFallback) return true;
-
-  return false;
+  return probability ?? 0;
 }
 
 /**
- * ¿Hay lluvia/nieve cayendo AHORA MISMO? Ver isConfirmedRain() arriba.
+ * Puntaje de lluvia (0-100) según WeatherAPI.com, para UN punto.
+ */
+function waRainScore(conditionCode, precipMm, probability) {
+  if (conditionCode == null) return null; // WeatherAPI.com falló o no cubre este punto
+
+  if (WEATHERAPI_SEVERE_CODES.has(conditionCode)) return 100;
+  if (WEATHERAPI_ACTIVE_PRECIP_CODES.has(conditionCode)) return Math.max(60, probability ?? 60);
+  if (WEATHERAPI_POSSIBLE_CODES.has(conditionCode)) return Math.min(probability ?? 30, 40);
+  if ((precipMm ?? 0) > 0) return Math.max(40, probability ?? 40);
+
+  return probability ?? 0;
+}
+
+/**
+ * Combina los dos puntajes: promedio si ambos existen, o el que sí
+ * exista si el otro es null (fuente caída, o sin cobertura para este
+ * punto). Este es EL respaldo automático que pediste.
+ */
+function combineRainScores(omScore, waScore) {
+  if (omScore == null && waScore == null) return 0;
+  if (omScore == null) return waScore;
+  if (waScore == null) return omScore;
+  return (omScore + waScore) / 2;
+}
+
+/**
+ * ¿Hay lluvia/nieve confirmada, según el puntaje consensuado? Ver el
+ * bloque de arriba para la lógica de promedio/respaldo.
  */
 export function hasActivePrecipitation(data) {
-  return isConfirmedRain(
-    data.current?.weather_code,
-    data.current?.condition_code_secondary,
-    data.current?.precipitation,
-    MIN_MEASURABLE_MM_INSTANT
-  );
+  const c = data.current;
+  const probability = c?.precipitation_probability; // ya mezclada entre ambas fuentes
+
+  const omScore = omRainScore(c?.weather_code, c?.precipitation, probability);
+  const waScore = waRainScore(c?.condition_code_secondary, c?.precipitation_secondary, probability);
+
+  return combineRainScores(omScore, waScore) >= RAIN_SCORE_THRESHOLD;
 }
 
 /**
@@ -196,14 +229,14 @@ export function getSkyScore(data) {
 }
 
 export function getAccurateWeather(data) {
-  // 1️⃣ Fenómeno activo confirmado (código de cualquiera de las dos
-  // fuentes): manda el weather_code oficial de Open-Meteo para el
-  // ícono/texto, sin pasar por el score de nubes en absoluto.
+  // 1️⃣ Lluvia confirmada por el puntaje consensuado: manda el
+  // weather_code oficial de Open-Meteo para el ícono/texto, sin pasar
+  // por el score de nubes en absoluto.
   if (hasActivePrecipitation(data)) {
     return getWeatherDescription(data.current.weather_code, data.current.is_day);
   }
 
-  // 2️⃣ Sin nada confirmado: aquí sí tiene sentido el score de
+  // 2️⃣ Sin lluvia confirmada: aquí sí tiene sentido el score de
   // nubes/radiación, que distingue mejor los matices de "despejado",
   // "parcialmente nublado" y "cubierto" de lo que daría el weather_code
   // (que solo tiene 4 códigos para todo el rango 0-3).
@@ -211,9 +244,9 @@ export function getAccurateWeather(data) {
 }
 
 /**
- * Ícono/descripción para UNA hora del pronóstico horario, cruzando el
- * weather_code de Open-Meteo con el condition_code de WeatherAPI.com
- * para esa misma hora.
+ * Ícono/descripción para UNA hora del pronóstico horario, con el mismo
+ * puntaje consensuado (Open-Meteo + WeatherAPI.com, promediados o con
+ * respaldo automático si una de las dos no tiene dato para esa hora).
  *
  * @param {object} hourly - data.hourly ya mezclado (blendWeatherData)
  * @param {number} i - índice dentro de los arreglos de 168 horas
@@ -223,14 +256,27 @@ export function getAccurateHourlyWeather(hourly, i, isDay) {
   const code = hourly.weather_code?.[i];
   const waConditionCode = hourly.condition_code_secondary?.[i];
   const precipOM = hourly.precipitation?.[i];
+  const precipWA = hourly.precipitation_secondary?.[i];
+  const probability = hourly.precipitation_probability?.[i]; // ya mezclada
 
-  if (isConfirmedRain(code, waConditionCode, precipOM, MIN_MEASURABLE_MM_INSTANT)) {
+  const omScore = omRainScore(code, precipOM, probability);
+  const waScore = waRainScore(waConditionCode, precipWA, probability);
+  const confirmed = combineRainScores(omScore, waScore) >= RAIN_SCORE_THRESHOLD;
+
+  if (confirmed) {
     // Si el propio código ya es de lluvia (51+), se respeta tal cual
     // (ligera/moderada/fuerte/nieve/tormenta). Si no, se usa un código
-    // genérico de "lluvia ligera" para el ícono/texto, ya que no sabemos
-    // la intensidad exacta que la otra fuente espera, solo que llueve.
-    const effectiveCode = code >= ACTIVE_PRECIPITATION_MIN_CODE ? code : 61;
+    // genérico de "lluvia ligera" para el ícono/texto, ya que el
+    // consenso dice que llueve pero no sabemos la intensidad exacta.
+    const effectiveCode = (code ?? 0) >= ACTIVE_PRECIPITATION_MIN_CODE ? code : 61;
     return getWeatherDescription(effectiveCode, isDay);
+  }
+
+  // Sin confirmar: si el código crudo de Open-Meteo YA era de lluvia
+  // pero el consenso no llegó al umbral, no se muestra tal cual (sería
+  // el mismo agujero que antes) — se rebaja a "parcialmente nublado".
+  if ((code ?? 0) >= ACTIVE_PRECIPITATION_MIN_CODE) {
+    return getWeatherDescription(2, isDay);
   }
 
   return getWeatherDescription(code, isDay);
@@ -238,8 +284,8 @@ export function getAccurateHourlyWeather(hourly, i, isDay) {
 
 /**
  * Igual que getAccurateHourlyWeather pero para UN día del pronóstico
- * semanal (usa el total de mm esperado del día completo como
- * respaldo, con un umbral más alto — ver MIN_MEASURABLE_MM_DAILY).
+ * semanal, con el mismo puntaje consensuado (usando los totales/
+ * probabilidad de todo el día en vez de los de una hora puntual).
  *
  * @param {object} daily - data.daily ya mezclado (blendWeatherData)
  * @param {number} i - índice de día (0 = hoy)
@@ -249,10 +295,25 @@ export function getAccurateDailyWeather(daily, i, isDay = true) {
   const code = daily.weather_code?.[i];
   const waConditionCode = daily.condition_code_secondary?.[i];
   const precipOM = daily.precipitation_sum?.[i];
+  const precipWA = daily.precipitation_secondary?.[i];
+  const probability = daily.precipitation_probability_max?.[i]; // ya mezclada
 
-  if (isConfirmedRain(code, waConditionCode, precipOM, MIN_MEASURABLE_MM_DAILY)) {
-    const effectiveCode = code >= ACTIVE_PRECIPITATION_MIN_CODE ? code : 61;
+  const omScore = omRainScore(code, precipOM, probability);
+  const waScore = waRainScore(waConditionCode, precipWA, probability);
+  const confirmed = combineRainScores(omScore, waScore) >= RAIN_SCORE_THRESHOLD;
+
+  if (confirmed) {
+    const effectiveCode = (code ?? 0) >= ACTIVE_PRECIPITATION_MIN_CODE ? code : 61;
     return getWeatherDescription(effectiveCode, isDay);
+  }
+
+  // Mismo resguardo que en la hora: si el código crudo del día ya era
+  // de lluvia pero el consenso no lo confirma, se rebaja en vez de
+  // mostrarlo tal cual (no hay datos de nubes por día para calcular
+  // un score real como en el clima actual, así que se usa este valor
+  // fijo de "parcialmente nublado" como aproximación razonable).
+  if ((code ?? 0) >= ACTIVE_PRECIPITATION_MIN_CODE) {
+    return getWeatherDescription(2, isDay);
   }
 
   return getWeatherDescription(code, isDay);
