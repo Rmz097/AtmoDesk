@@ -42,7 +42,7 @@ export function renderWeeklyForecast(data) {
   data.daily.time.forEach((dateStr, i) => {
     const date = new Date(dateStr + "T00:00:00");
     const dayName = i === 0 ? "Hoy" : days[date.getDay()];
-    const weather = getAccurateDailyWeather(data.daily, i, data.current.is_day);
+    const weather = getAccurateDailyWeather(data.daily, data.hourly, i, data.current.is_day);
     const dailyRain = data.daily.precipitation_probability_max[i];
 
     const card = document.createElement("div");
@@ -184,6 +184,40 @@ function getCurrentHourInTimezone(timezone) {
   return now.getHours();
 }
 
+/**
+ * Mini franja de "próximas horas" debajo del reloj grande — aprovecha
+ * el espacio que quedaba vacío ahí. Usa datos ya cargados (data.hourly,
+ * ya mezclado Open-Meteo + WeatherAPI.com), no dispara ninguna llamada
+ * nueva. Muestra las siguientes N horas a partir de "ahora" (no
+ * incluye la hora actual, esa ya se ve en el reloj mismo).
+ */
+function renderMiniHourly(data, hoursToShow = 4) {
+  const container = document.getElementById("mini-hourly");
+  if (!container) return;
+  if (!data?.hourly?.time?.length) return;
+
+  const currentHour = getCurrentHourInTimezone(data.timezone);
+  container.innerHTML = "";
+
+  for (let offset = 1; offset <= hoursToShow; offset++) {
+    const i = currentHour + offset;
+    if (i >= data.hourly.time.length) break;
+
+    const hourLabel = new Date(data.hourly.time[i]).getHours();
+    const isDay = hourLabel >= 6 && hourLabel < 19;
+    const weather = getAccurateHourlyWeather(data.hourly, i, isDay);
+    const temp = Math.round(data.hourly.temperature_2m[i]);
+
+    container.innerHTML += `
+      <div class="mini-hourly-item">
+        <span class="mini-hour">${hourLabel}:00</span>
+        <span class="mini-icon">${weather.icon}</span>
+        <span class="mini-temp">${temp}°</span>
+      </div>
+    `;
+  }
+}
+
 export function displayWeatherData(data, cityId, locationObj = null) {
   if (data.timezone) localStorage.setItem("current_timezone", data.timezone);
 
@@ -308,6 +342,7 @@ export function displayWeatherData(data, cityId, locationObj = null) {
 
   renderWeeklyForecast(data);
   renderHourlyForecast(data, AppState.forecastView.tab, AppState.forecastView.day);
+  renderMiniHourly(data);
 
   // 1. Tomar la hora del dashboard
   const tz = data.timezone || "auto";

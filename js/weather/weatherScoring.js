@@ -164,30 +164,55 @@ const WEATHERAPI_SEVERE_CODES = new Set([1117, 1192, 1195, 1201, 1225, 1273, 127
 /**
  * Puntaje de lluvia (0-100) según Open-Meteo, para UN punto (actual,
  * una hora, o un día). `probability` es la probabilidad YA MEZCLADA
- * entre ambas fuentes (se reutiliza como señal de apoyo).
+ * entre ambas fuentes — es la BASE del puntaje; el weather_code solo
+ * la empuja hacia arriba, nunca la reemplaza con un piso fijo. Antes
+ * un código de lluvia (51+) forzaba mínimo 65 puntos sin importar que
+ * la probabilidad real fuera de solo 18% — así un día con 18% de
+ * probabilidad terminaba "más lluvioso" que uno con 25% que no tenía
+ * ese código puntual. Eso está corregido aquí.
  */
 function omRainScore(code, precipMm, probability) {
   if (code == null) return null; // Open-Meteo no tiene dato aquí
 
-  if (code >= SEVERE_CODE_MIN) return 100; // tormenta: certeza casi total
-  if (code >= ACTIVE_PRECIPITATION_MIN_CODE) return Math.max(65, probability ?? 65);
-  if ((precipMm ?? 0) > 0) return Math.max(50, probability ?? 50);
+  let score = probability ?? 0;
 
-  return probability ?? 0;
+  if (code >= SEVERE_CODE_MIN) {
+    // Tormenta: se trata como riesgo serio aunque el área de cobertura
+    // (probabilidad) sea baja — la severidad importa más que qué tan
+    // extendida esté.
+    score = Math.max(score, 80);
+  } else if (code >= ACTIVE_PRECIPITATION_MIN_CODE) {
+    score += 15; // empuja el puntaje, no lo reemplaza
+  }
+
+  if ((precipMm ?? 0) >= 1) score += 10;
+
+  return Math.min(100, score);
 }
 
 /**
- * Puntaje de lluvia (0-100) según WeatherAPI.com, para UN punto.
+ * Puntaje de lluvia (0-100) según WeatherAPI.com, para UN punto. Misma
+ * filosofía que omRainScore: la probabilidad manda, el código empuja.
  */
 function waRainScore(conditionCode, precipMm, probability) {
   if (conditionCode == null) return null; // WeatherAPI.com falló o no cubre este punto
 
-  if (WEATHERAPI_SEVERE_CODES.has(conditionCode)) return 100;
-  if (WEATHERAPI_ACTIVE_PRECIP_CODES.has(conditionCode)) return Math.max(60, probability ?? 60);
-  if (WEATHERAPI_POSSIBLE_CODES.has(conditionCode)) return Math.min(probability ?? 30, 40);
-  if ((precipMm ?? 0) > 0) return Math.max(40, probability ?? 40);
+  let score = probability ?? 0;
 
-  return probability ?? 0;
+  if (WEATHERAPI_SEVERE_CODES.has(conditionCode)) {
+    score = Math.max(score, 80);
+  } else if (WEATHERAPI_ACTIVE_PRECIP_CODES.has(conditionCode)) {
+    score += 15;
+  } else if (WEATHERAPI_POSSIBLE_CODES.has(conditionCode)) {
+    // "Posible" nunca debe superar un techo bajo, aunque la
+    // probabilidad reportada sea alta — "podría pasar" no es
+    // "va a pasar".
+    score = Math.min(score, 35);
+  }
+
+  if ((precipMm ?? 0) >= 1) score += 10;
+
+  return Math.min(100, score);
 }
 
 /**
@@ -283,15 +308,62 @@ export function getAccurateHourlyWeather(hourly, i, isDay) {
 }
 
 /**
+ * Promedia la nubosidad REAL de las horas de luz de un día (8am-7pm),
+ * usando los datos por hora que ya vienen mezclados entre Open-Meteo y
+ * WeatherAPI.com (hourly.cloud_cover ya es un promedio de ambas
+ * fuentes — ver blendHourly en weatherBlend.js). Esto reemplaza al
+ * "weather_code" único del día, que representa el momento MÁS nublado
+ * que haya ocurrido en cualquier hora del día, no cómo se sintió la
+ * mayor parte del tiempo — por eso un día soleado 20 de 24 horas podía
+ * terminar marcado como "nublado" solo por 2 horas de nubes en la
+ * tarde. Al promediar por hora, un día mayormente soleado con un rato
+ * nublado ya no se ve arrastrado hacia "nublado" completo.
+ *
+ * Cubre los 7 días completos (Open-Meteo siempre da hourly de 7 días),
+ * no solo los 3 días de WeatherAPI.com — mejor cobertura que promediar
+ * por código de día.
+ */
+function averageDaytimeCloudCover(hourly, dayIndex) {
+  if (!hourly?.cloud_cover) return null;
+
+  const startIdx = dayIndex * 24 + 8; // 8:00 de ese día
+  const endIdx = dayIndex * 24 + 19;  // 19:00 de ese día
+
+  const values = [];
+  for (let i = startIdx; i <= endIdx && i < hourly.cloud_cover.length; i++) {
+    if (hourly.cloud_cover[i] != null) values.push(hourly.cloud_cover[i]);
+  }
+
+  if (values.length === 0) return null;
+
+  return values.reduce((sum, v) => sum + v, 0) / values.length;
+}
+
+/**
+ * Convierte un % de nubosidad promedio a la misma escala 0-3 que usa
+ * getWeatherDescription() para despejado/mayormente despejado/
+ * parcialmente nublado/nublado.
+ */
+function cloudCoverToTier(avgCloudCover) {
+  if (avgCloudCover == null) return null;
+  if (avgCloudCover < 15) return 0;
+  if (avgCloudCover < 35) return 1;
+  if (avgCloudCover < 65) return 2;
+  return 3;
+}
+
+/**
  * Igual que getAccurateHourlyWeather pero para UN día del pronóstico
  * semanal, con el mismo puntaje consensuado (usando los totales/
  * probabilidad de todo el día en vez de los de una hora puntual).
  *
  * @param {object} daily - data.daily ya mezclado (blendWeatherData)
+ * @param {object} hourly - data.hourly ya mezclado (para el promedio
+ *   de nubosidad de las horas de luz de este día)
  * @param {number} i - índice de día (0 = hoy)
  * @param {boolean} isDay - normalmente true, para elegir ícono de día
  */
-export function getAccurateDailyWeather(daily, i, isDay = true) {
+export function getAccurateDailyWeather(daily, hourly, i, isDay = true) {
   const code = daily.weather_code?.[i];
   const waConditionCode = daily.condition_code_secondary?.[i];
   const precipOM = daily.precipitation_sum?.[i];
@@ -309,12 +381,17 @@ export function getAccurateDailyWeather(daily, i, isDay = true) {
 
   // Mismo resguardo que en la hora: si el código crudo del día ya era
   // de lluvia pero el consenso no lo confirma, se rebaja en vez de
-  // mostrarlo tal cual (no hay datos de nubes por día para calcular
-  // un score real como en el clima actual, así que se usa este valor
-  // fijo de "parcialmente nublado" como aproximación razonable).
+  // mostrarlo tal cual.
   if ((code ?? 0) >= ACTIVE_PRECIPITATION_MIN_CODE) {
     return getWeatherDescription(2, isDay);
   }
 
-  return getWeatherDescription(code, isDay);
+  // Sin lluvia de por medio: se usa el promedio real de nubosidad de
+  // las horas de luz (ver averageDaytimeCloudCover arriba) en vez del
+  // código único del día. Si por algún motivo no hay datos por hora
+  // disponibles, se cae de respaldo al código del día tal cual.
+  const avgCloud = averageDaytimeCloudCover(hourly, i);
+  const tier = cloudCoverToTier(avgCloud);
+
+  return getWeatherDescription(tier ?? code, isDay);
 }
