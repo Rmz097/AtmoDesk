@@ -42,7 +42,15 @@ export function renderWeeklyForecast(data) {
   data.daily.time.forEach((dateStr, i) => {
     const date = new Date(dateStr + "T00:00:00");
     const dayName = i === 0 ? "Hoy" : days[date.getDay()];
-    const weather = getAccurateDailyWeather(data.daily, data.hourly, i, data.current.is_day);
+    // Cada tarjeta representa "el día completo" (hoy, mañana...), no
+    // el instante exacto en que se consulta el dashboard. Antes se
+    // usaba data.current.is_day (si es de día/noche AHORA MISMO), lo
+    // que hacía que las 7 tarjetas cambiaran a íconos nocturnos si
+    // consultabas de noche, sin importar qué día representaran — por
+    // eso se veía distinto entre anoche y ahora. Los íconos de día
+    // (☀️/⛅/☁️) son los que usan Google/weather.com/Meteored en su
+    // pronóstico extendido sin importar la hora de consulta.
+    const weather = getAccurateDailyWeather(data.daily, data.hourly, i, true);
     const dailyRain = data.daily.precipitation_probability_max[i];
 
     const card = document.createElement("div");
