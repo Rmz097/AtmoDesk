@@ -15,23 +15,39 @@ on("city:selected", (locationObj) => {
   loadWeather(locationObj.lat, locationObj.lon, locationObj);
 });
 
+/**
+ * Calidad del aire de forma AISLADA: si el servicio falla (red, HTTP 4xx/5xx,
+ * JSON inválido o respuesta sin "current"), devuelve null en vez de lanzar,
+ * para que el clima se pinte igual y solo el bloque de aire quede en "--".
+ */
+async function fetchAqi(airQualityUrl) {
+  try {
+    const res = await fetch(airQualityUrl);
+    if (!res.ok) return null;
+    const json = await res.json();
+    const aqi = json?.current?.european_aqi;
+    return typeof aqi === "number" ? aqi : null;
+  } catch (e) {
+    console.warn("Calidad del aire no disponible, se continúa sin ella:", e);
+    return null;
+  }
+}
+
 export async function loadWeather(lat, lon, locationObj = null, force = false) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto&forecast_days=7&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,surface_pressure,wind_speed_10m,wind_gusts_10m,visibility,dew_point_2m,precipitation,precipitation_probability,rain,showers,snowfall,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,shortwave_radiation,direct_radiation,diffuse_radiation,cape,uv_index&hourly=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation_probability,precipitation,rain,showers,snowfall,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,weather_code,visibility,wind_speed_10m,wind_gusts_10m,wind_direction_10m,shortwave_radiation,direct_radiation,diffuse_radiation,cape,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,precipitation_sum,rain_sum,showers_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max`;
 
   const airQualityUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=european_aqi&timezone=auto`;
 
   try {
-    const [response, airRes, weatherApiComData] = await Promise.all([
+    const [response, aqi, weatherApiComData] = await Promise.all([
       fetch(url),
-      fetch(airQualityUrl),
+      fetchAqi(airQualityUrl), // nunca lanza: null si falla
       fetchWeatherApiCom(lat, lon) // nunca lanza: devuelve null si falla
     ]);
     const rawData = await response.json();
-    const airData = await airRes.json();
     const data = blendWeatherData(rawData, weatherApiComData);
 
     // -------- AQI (misma lógica centralizada que getWeatherData) --------
-    const aqi = airData?.current?.european_aqi;
     const { status, advice, iconClass } = getAQIDetails(aqi);
 
     const statusEl = document.getElementById("aqi-status");
@@ -116,20 +132,18 @@ export async function getWeatherData(forceUpdate = false, roundUpToNextHour = fa
   const airQualityUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=european_aqi&timezone=auto`;
 
   try {
-    const [weatherRes, airRes, weatherApiComData] = await Promise.all([
+    const [weatherRes, aqi, weatherApiComData] = await Promise.all([
       fetch(weatherUrl),
-      fetch(airQualityUrl),
+      fetchAqi(airQualityUrl), // nunca lanza: null si falla
       fetchWeatherApiCom(lat, lon) // segunda fuente; nunca lanza, devuelve null si falla o no hay key/proxy
     ]);
 
     const rawWeatherData = await weatherRes.json();
-    const airData = await airRes.json();
 
     // -------- MEZCLA CON WEATHERAPI.COM (mayor precisión) --------
     const weatherData = blendWeatherData(rawWeatherData, weatherApiComData);
 
     // -------- LÓGICA AQI (centralizada en airQuality.js) --------
-    const aqi = airData.current.european_aqi;
     const { status, advice, iconClass } = getAQIDetails(aqi);
 
     const statusEl = document.getElementById("aqi-status");
@@ -155,9 +169,11 @@ export async function getWeatherData(forceUpdate = false, roundUpToNextHour = fa
     setJSON("weather_cache_data", weatherData);
     setItem("weather_cache_version", CACHE_VERSION);
     setItem("weather_cache_city", cityId);
-    setItem("last_aqi_value", aqi);
-    setItem("last_aqi_desc", status);
-    setItem("last_aqi_advice", advice);
+    if (aqi !== null) {
+      setItem("last_aqi_value", aqi);
+      setItem("last_aqi_desc", status);
+      setItem("last_aqi_advice", advice);
+    }
 
     displayWeatherData(weatherData, cityId, locationObj);
     emit("weather:updated", { data: weatherData, cityId, locationObj });

@@ -4,8 +4,34 @@
 
 import { monthNames } from "../core/dateUtils.js";
 
+/**
+ * "Hoy" según la ciudad seleccionada (zona horaria guardada por el
+ * clima), no según el reloj del dispositivo. Solo usa año/mes/día —
+ * sin hora— para evitar el caso borde de "24:00" que algunos
+ * navegadores devuelven a medianoche con hour12:false.
+ */
+export function getCityToday() {
+  let tz = null;
+  try { tz = localStorage.getItem("current_timezone"); } catch (e) { /* sin storage */ }
+
+  if (tz) {
+    try {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: tz, year: "numeric", month: "numeric", day: "numeric"
+      }).formatToParts(new Date());
+      const p = {};
+      parts.forEach(part => { p[part.type] = part.value; });
+      return new Date(Number(p.year), Number(p.month) - 1, Number(p.day));
+    } catch (e) {
+      console.warn("Zona horaria inválida para el calendario, se usa la del dispositivo:", e);
+    }
+  }
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
 export function updateYearStats(year, month) {
-  const hoy = new Date();
+  const hoy = getCityToday();
   const inicioAño = new Date(hoy.getFullYear(), 0, 1);
   const finAño = new Date(hoy.getFullYear(), 11, 31);
   const diasTransc = Math.floor((hoy - inicioAño) / 86400000) + 1;
@@ -27,7 +53,7 @@ export function updateYearStats(year, month) {
 
 export function renderCalendar(month, year) {
   const tbody = document.getElementById("calendar-body");
-  const today = new Date();
+  const today = getCityToday();
   if (!tbody) return;
   tbody.innerHTML = "";
 

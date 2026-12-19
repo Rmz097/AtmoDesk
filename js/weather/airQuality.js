@@ -35,6 +35,10 @@ export function getAQIDescription(aqi) {
  * llamar a una función.
  */
 export function getAQIDetails(aqi) {
+  // Servicio caído / sin dato: nunca debe caer en "Extremadamente mala"
+  if (aqi === null || aqi === undefined || Number.isNaN(aqi)) {
+    return { status: "No disponible", advice: "", iconClass: "fa-solid fa-circle-question" };
+  }
   if (aqi < 0) {
     return { status: "Desconocido", advice: "", iconClass: "fa-solid fa-circle-question" };
   }

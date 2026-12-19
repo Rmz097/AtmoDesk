@@ -50,13 +50,13 @@ function blendHourly(om, wa) {
   const waMap = new Map();
   wa.time.forEach((t, i) => {
     waMap.set(hourKey(t), {
-      temperature_2m: wa.temperature_2m[i],
-      precipitation_probability: wa.precipitation_probability[i],
+      temperature_2m: wa.temperature_2m?.[i],
+      precipitation_probability: wa.precipitation_probability?.[i],
       precipitation_mm: wa.precipitation_mm?.[i],
       condition_code: wa.condition_code?.[i],
-      wind_speed_10m: wa.wind_speed_10m[i],
-      relative_humidity_2m: wa.relative_humidity_2m[i],
-      cloud_cover: wa.cloud_cover[i]
+      wind_speed_10m: wa.wind_speed_10m?.[i],
+      relative_humidity_2m: wa.relative_humidity_2m?.[i],
+      cloud_cover: wa.cloud_cover?.[i]
     });
   });
 
@@ -95,9 +95,9 @@ function blendDaily(om, wa) {
   const waMap = new Map();
   wa.time.forEach((date, i) => {
     waMap.set(date, {
-      temperature_2m_max: wa.temperature_2m_max[i],
-      temperature_2m_min: wa.temperature_2m_min[i],
-      precipitation_probability_max: wa.precipitation_probability_max[i],
+      temperature_2m_max: wa.temperature_2m_max?.[i],
+      temperature_2m_min: wa.temperature_2m_min?.[i],
+      precipitation_probability_max: wa.precipitation_probability_max?.[i],
       precipitation_mm: wa.precipitation_mm?.[i],
       condition_code: wa.condition_code?.[i]
     });

@@ -237,8 +237,10 @@ export function hasActivePrecipitation(data) {
 
   const omScore = omRainScore(c?.weather_code, c?.precipitation, probability);
   const waScore = waRainScore(c?.condition_code_secondary, c?.precipitation_secondary, probability);
+  const combined = combineRainScores(omScore, waScore);
+  const result = combined >= RAIN_SCORE_THRESHOLD;
 
-  return combineRainScores(omScore, waScore) >= RAIN_SCORE_THRESHOLD;
+  return result;
 }
 
 /**
@@ -254,11 +256,21 @@ export function getSkyScore(data) {
 }
 
 export function getAccurateWeather(data) {
-  // 1️⃣ Lluvia confirmada por el puntaje consensuado: manda el
-  // weather_code oficial de Open-Meteo para el ícono/texto, sin pasar
-  // por el score de nubes en absoluto.
+  // 1️⃣ Lluvia confirmada por el puntaje consensuado: se muestra el
+  // weather_code de Open-Meteo si YA es un código de lluvia (51+); si
+  // el consenso confirmó lluvia por otra señal (ej. el código de
+  // WeatherAPI.com) pero Open-Meteo todavía no actualizó el suyo
+  // (sigue en "Nublado"/3), se usa un código genérico de lluvia
+  // ligera en su lugar — igual que ya hacían getAccurateHourlyWeather
+  // y getAccurateDailyWeather. Antes esta función era la única que no
+  // tenía este resguardo: podía activar la animación de lluvia y al
+  // mismo tiempo mostrar "Nublado" como texto, porque ambas cosas
+  // usan hasActivePrecipitation() pero solo el texto leía el código
+  // crudo sin corregirlo.
   if (hasActivePrecipitation(data)) {
-    return getWeatherDescription(data.current.weather_code, data.current.is_day);
+    const code = data.current.weather_code;
+    const effectiveCode = (code ?? 0) >= ACTIVE_PRECIPITATION_MIN_CODE ? code : 61;
+    return getWeatherDescription(effectiveCode, data.current.is_day);
   }
 
   // 2️⃣ Sin lluvia confirmada: aquí sí tiene sentido el score de

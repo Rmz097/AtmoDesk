@@ -25,11 +25,14 @@ export function updateWeatherBackground(weatherCode, dashboardHour, sunriseTime,
   // 🌧️ ACTIVAR LLUVIA
   // =========================
   // "activePrecipitation" viene de hasActivePrecipitation() en
-  // weatherScoring.js, que ya cruza Open-Meteo + WeatherAPI.com. Si
-  // cualquiera de las dos fuentes reporta lluvia real cayendo, se
-  // activa el fondo/animación aunque el weather_code puro de
-  // Open-Meteo todavía no haya subido a un código de lluvia (51-82).
-  const isRain = activePrecipitation || (weatherCode >= 51 && weatherCode <= 82);
+  // weatherScoring.js (consenso Open-Meteo + WeatherAPI.com). Es la
+  // ÚNICA señal que activa lluvia/nieve/tormenta. Antes también se
+  // activaba con el weather_code crudo (51-82), lo que producía
+  // animación de lluvia con el texto "Cubierto".
+  const isPrecip = activePrecipitation;
+  const isSnowCode = (weatherCode >= 71 && weatherCode <= 77) || weatherCode === 85 || weatherCode === 86;
+  const isSnow = isPrecip && isSnowCode;
+  const isRain = isPrecip && !isSnow;
 
   if (isRain) {
     document.body.classList.add("rain-active");
@@ -47,14 +50,14 @@ export function updateWeatherBackground(weatherCode, dashboardHour, sunriseTime,
   // =========================
   // 🌦️ PRIORIDAD CLIMA
   // =========================
-  if (weatherCode >= 95) {
+  if (isPrecip && weatherCode >= 95) {
     bg = "storm.avif";
+  }
+  else if (isSnow) {
+    bg = "snow.avif";
   }
   else if (isRain) {
     bg = isNight ? "rainy-night.avif" : "rain.avif";
-  }
-  else if (weatherCode >= 71 && weatherCode <= 77) {
-    bg = "snow.avif";
   }
   else if (weatherCode >= 45 && weatherCode <= 48) {
     bg = "fog.avif";

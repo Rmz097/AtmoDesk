@@ -12,6 +12,54 @@ import { abbreviateMexicanState, countryCodeToFlag } from "./locationFormat.js";
 const rainIcon = "";
 
 /**
+ * Formatea un valor numérico de forma segura: si no hay dato (null,
+ * undefined, NaN) devuelve "--" en vez de "0°", "NaN%" o "null%", que
+ * parecerían datos reales. Así, si ambas APIs fallan en un campo, solo
+ * ese campo queda en "--" y el resto se muestra normal.
+ */
+function fmt(value, formatter = v => Math.round(v), suffix = "") {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) return "--";
+  return `${formatter(Number(value))}${suffix}`;
+}
+
+// Spinner de "Actualizando información" (color y duración configurables aquí)
+const UPDATE_SPINNER_COLOR = "#f5a623"; // ámbar
+const UPDATE_SPINNER_MS = 5000;
+
+/** Inserta una sola vez el CSS del spinner (así no se toca style.css). */
+function ensureUpdateSpinnerStyle() {
+  if (document.getElementById("update-spinner-style")) return;
+  const style = document.createElement("style");
+  style.id = "update-spinner-style";
+  style.textContent = `
+    .update-spinner {
+      display: inline-block;
+      width: 0.85em;
+      height: 0.85em;
+      margin-right: 0.45em;
+      vertical-align: -0.1em;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: update-spin 0.8s linear infinite;
+    }
+    @keyframes update-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .update-spinner { animation-duration: 2.4s; }
+    }`;
+  document.head.appendChild(style);
+}
+
+/** Ejecuta un bloque de render sin que un error en él tumbe a los demás. */
+function safeRun(label, fn) {
+  try {
+    fn();
+  } catch (e) {
+    console.warn(`Render parcial: falló "${label}", el resto continúa.`, e);
+  }
+}
+
+/**
  * Arma el HTML de ubicación ("Ciudad, Estado, [bandera]") reutilizado
  * tanto en la caja de clima como en la esquina del reloj, para no
  * duplicar la lógica en dos lugares.
@@ -51,7 +99,7 @@ export function renderWeeklyForecast(data) {
     // (☀️/⛅/☁️) son los que usan Google/weather.com/Meteored en su
     // pronóstico extendido sin importar la hora de consulta.
     const weather = getAccurateDailyWeather(data.daily, data.hourly, i, true);
-    const dailyRain = data.daily.precipitation_probability_max[i];
+    const dailyRain = fmt(data.daily.precipitation_probability_max?.[i]);
 
     const card = document.createElement("div");
     card.className = "forecast-day-item";
@@ -64,10 +112,10 @@ export function renderWeeklyForecast(data) {
     card.innerHTML = `
                 <span class="day-label">${dayName}</span>
                 <div class="day-icon">${weather.icon}</div>
-                <div class="day-rain">🌧️${rainIcon} ${dailyRain}%</div>
+                <div class="day-rain">🌧️${rainIcon} ${dailyRain === "--" ? "--" : dailyRain + "%"}</div>
                 <div class="day-temps">
-                    <span class="max">${Math.round(data.daily.temperature_2m_max[i])}°</span>
-                    <span class="min">${Math.round(data.daily.temperature_2m_min[i])}°</span>
+                    <span class="max">${fmt(data.daily.temperature_2m_max?.[i], Math.round, "°")}</span>
+                    <span class="min">${fmt(data.daily.temperature_2m_min?.[i], Math.round, "°")}</span>
                 </div>`;
 
     card.addEventListener("click", () => {
@@ -117,7 +165,7 @@ export function renderHourlyForecast(data, type = "temp", dayIndex = 0) {
     // VIENTO
     // =========================
     if (type === "wind") {
-      const speed = wind[i] ?? 0;
+      const speed = wind?.[i] ?? 0;
       const directionRaw = windDirections[i];
       const direction = Number(directionRaw ?? 0);
       const rotation = (direction + 180) % 360;
@@ -149,8 +197,8 @@ export function renderHourlyForecast(data, type = "temp", dayIndex = 0) {
     // =========================
     let value = "";
 
-    if (type === "temp") value = `${Math.round(temps[i])}°`;
-    if (type === "rain") value = `${rain[i]}%`;
+    if (type === "temp") value = fmt(temps[i], Math.round, "°");
+    if (type === "rain") value = fmt(rain?.[i], Math.round, "%");
 
     const weather = getAccurateHourlyWeather(data.hourly, i, hour >= 6 && hour < 19);
 
@@ -214,13 +262,13 @@ function renderMiniHourly(data, hoursToShow = 4) {
     const hourLabel = new Date(data.hourly.time[i]).getHours();
     const isDay = hourLabel >= 6 && hourLabel < 19;
     const weather = getAccurateHourlyWeather(data.hourly, i, isDay);
-    const temp = Math.round(data.hourly.temperature_2m[i]);
+    const temp = fmt(data.hourly.temperature_2m[i], Math.round, "°").replace("°°","°");
 
     container.innerHTML += `
       <div class="mini-hourly-item">
         <span class="mini-hour">${hourLabel}:00</span>
         <span class="mini-icon">${weather.icon}</span>
-        <span class="mini-temp">${temp}°</span>
+        <span class="mini-temp">${temp}</span>
       </div>
     `;
   }
@@ -256,26 +304,18 @@ export function displayWeatherData(data, cityId, locationObj = null) {
       timeZone: timezone
     });
 
-    // LÓGICA DE MENSAJES CON ANIMACIÓN DE PUNTOS
+    // LÓGICA DE MENSAJES CON SPINNER GIRATORIO
     if (ahora - data.cachedAt < 30000) {
-      updateTimeEl.style.color = "#2ecc71";
+      ensureUpdateSpinnerStyle();
+      updateTimeEl.style.color = UPDATE_SPINNER_COLOR;
       updateTimeEl.style.fontWeight = "bold";
-
-      let dots = 0;
-      const baseText = "Actualizando información";
-      updateTimeEl.textContent = baseText;
-
-      const dotsInterval = setInterval(() => {
-        dots = (dots + 1) % 4;
-        updateTimeEl.textContent = baseText + ".".repeat(dots);
-      }, 1000);
+      updateTimeEl.innerHTML = `<span class="update-spinner" aria-hidden="true"></span>Actualizando información`;
 
       setTimeout(() => {
-        clearInterval(dotsInterval);
         updateTimeEl.style.color = "";
         updateTimeEl.style.fontWeight = "";
         updateTimeEl.textContent = `Última actualización: ${formattedUpdateTime}`;
-      }, 5000);
+      }, UPDATE_SPINNER_MS);
     } else {
       updateTimeEl.style.color = "#2ecc71";
       updateTimeEl.style.fontWeight = "bold";
@@ -287,18 +327,22 @@ export function displayWeatherData(data, cityId, locationObj = null) {
     }
   }
 
-  if (document.getElementById("weather-description")) document.getElementById("weather-description").textContent = weather.desc;
-  if (document.getElementById("current-temp")) document.getElementById("current-temp").textContent = `${Math.round(data.current.temperature_2m)}°`;
+  const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  const c = data.current || {};
+  const d0 = (arr) => data.daily?.[arr]?.[0];
+
+  setText("weather-description", weather.desc);
+  setText("current-temp", fmt(c.temperature_2m, Math.round, "°"));
 
   // 🌡️ MOBILE TEMP
   const mobileTemp = document.getElementById("mobile-temp");
 
-  if (mobileTemp && data.current?.temperature_2m != null) {
+  if (mobileTemp && c.temperature_2m != null) {
     const tempText = mobileTemp.querySelector(".mobile-temp-text");
     const weatherIcon = document.getElementById("mobile-weather-icon");
 
     if (tempText) {
-      tempText.textContent = `${Math.round(data.current.temperature_2m)}°`;
+      tempText.textContent = `${Math.round(c.temperature_2m)}°`;
     }
 
     if (weatherIcon) {
@@ -326,31 +370,28 @@ export function displayWeatherData(data, cityId, locationObj = null) {
 
   if (document.querySelector(".weather-icon")) document.querySelector(".weather-icon").textContent = weather.icon;
 
-  if (document.getElementById("rain-probability")) {
-    document.getElementById("rain-probability").innerHTML = `${rainIcon} ${data.current.precipitation_probability}%`;
-  }
+  setText("rain-probability", `${fmt(c.precipitation_probability, Math.round, "%")}`);
+  const rp = document.getElementById("rain-probability");
+  if (rp) rp.innerHTML = `${rainIcon} ${fmt(c.precipitation_probability, Math.round, "%")}`;
 
-  if (document.getElementById("temp-day")) document.getElementById("temp-day").textContent = `${Math.round(data.daily.temperature_2m_max[0])}°`;
-  if (document.getElementById("temp-night")) document.getElementById("temp-night").textContent = `${Math.round(data.daily.temperature_2m_min[0])}°`;
-  if (document.getElementById("max-min-detail")) document.getElementById("max-min-detail").textContent = `${Math.round(data.daily.temperature_2m_max[0])}°/${Math.round(data.daily.temperature_2m_min[0])}°`;
-  if (document.getElementById("sensation-temp")) document.getElementById("sensation-temp").textContent = `${Math.round(data.current.apparent_temperature)}°`;
-  if (document.getElementById("humidity")) document.getElementById("humidity").textContent = `${data.current.relative_humidity_2m}%`;
-  if (document.getElementById("cloud-cover")) document.getElementById("cloud-cover").textContent = `${data.current.cloud_cover}%`;
-  if (document.getElementById("pressure")) document.getElementById("pressure").textContent = `${Math.round(data.current.surface_pressure)} hPa`;
-  if (document.getElementById("wind-speed")) document.getElementById("wind-speed").textContent = `${Math.round(data.current.wind_speed_10m)} km/h`;
-  if (document.getElementById("uv-index")) document.getElementById("uv-index").textContent = Math.round(data.current.uv_index);
-  if (document.getElementById("visibility")) document.getElementById("visibility").textContent = `${(data.current.visibility / 1000).toFixed(1)} km`;
-  if (document.getElementById("dew-point")) document.getElementById("dew-point").textContent = `${Math.round(data.current.dew_point_2m)}°`;
-  if (document.getElementById("sunrise")) document.getElementById("sunrise").textContent = data.daily.sunrise[0].split("T")[1];
-  if (document.getElementById("sunset")) document.getElementById("sunset").textContent = data.daily.sunset[0].split("T")[1];
+  setText("temp-day", fmt(d0("temperature_2m_max"), Math.round, "°"));
+  setText("temp-night", fmt(d0("temperature_2m_min"), Math.round, "°"));
+  setText("max-min-detail", `${fmt(d0("temperature_2m_max"), Math.round, "°")}/${fmt(d0("temperature_2m_min"), Math.round, "°")}`);
+  setText("sensation-temp", fmt(c.apparent_temperature, Math.round, "°"));
+  setText("humidity", fmt(c.relative_humidity_2m, Math.round, "%"));
+  setText("cloud-cover", fmt(c.cloud_cover, Math.round, "%"));
+  setText("pressure", fmt(c.surface_pressure, Math.round, " hPa"));
+  setText("wind-speed", fmt(c.wind_speed_10m, Math.round, " km/h"));
+  setText("uv-index", fmt(c.uv_index, Math.round));
+  setText("visibility", fmt(c.visibility, v => (v / 1000).toFixed(1), " km"));
+  setText("dew-point", fmt(c.dew_point_2m, Math.round, "°"));
+  setText("sunrise", d0("sunrise")?.split("T")[1] ?? "--");
+  setText("sunset", d0("sunset")?.split("T")[1] ?? "--");
+  setText("rain-max-detail", fmt(d0("precipitation_probability_max"), Math.round, "%"));
 
-  if (document.getElementById("rain-max-detail")) {
-    document.getElementById("rain-max-detail").textContent = `${data.daily.precipitation_probability_max[0]}%`;
-  }
-
-  renderWeeklyForecast(data);
-  renderHourlyForecast(data, AppState.forecastView.tab, AppState.forecastView.day);
-  renderMiniHourly(data);
+  safeRun("pronóstico semanal", () => renderWeeklyForecast(data));
+  safeRun("pronóstico por hora", () => renderHourlyForecast(data, AppState.forecastView.tab, AppState.forecastView.day));
+  safeRun("mini franja de horas", () => renderMiniHourly(data));
 
   // 1. Tomar la hora del dashboard
   const tz = data.timezone || "auto";
@@ -362,12 +403,12 @@ export function displayWeatherData(data, cityId, locationObj = null) {
   const dashboardHour = now.getHours();
 
   // 2. Llamar a la función con todos los parámetros
-  updateWeatherBackground(
+  safeRun("fondo", () => updateWeatherBackground(
     data.current.weather_code,
     dashboardHour,
-    data.daily.sunrise[0].split("T")[1],
-    data.daily.sunset[0].split("T")[1],
+    d0("sunrise")?.split("T")[1] ?? "06:30",
+    d0("sunset")?.split("T")[1] ?? "19:00",
     hasActivePrecipitation(data),
     getSkyScore(data)
-  );
+  ));
 }

@@ -37,7 +37,7 @@
     --text-muted: #E3E2E0;
     --text-side: #cccccc;
     --bg-gray: transparent;
-    --card-bg: rgba(0, 61, 117, 0.2);
+    --card-bg: rgba(0, 0, 0, 0.35);
     --border-color: rgba(255, 255, 255, 0.2);
     --sunday-color: rgb(195, 30, 36);
     --today-bg: rgba(121, 121, 121, 0.5);

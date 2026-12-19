@@ -9,6 +9,7 @@
  */
 
 import { AppState } from "./core/state.js";
+import { on } from "./core/events.js";
 import { ensureCacheVersion, getJSON, isCacheVersionValid } from "./core/storage.js";
 import { monthNames } from "./core/dateUtils.js";
 
@@ -17,7 +18,7 @@ import { getWeatherData, startWeatherAutoUpdate } from "./weather/weatherApi.js"
 import { renderHourlyForecast } from "./weather/weatherRender.js";
 import { initRainEffect } from "./weather/rainEffect.js";
 
-import { renderCalendar } from "./calendar/calendarRender.js";
+import { renderCalendar, getCityToday } from "./calendar/calendarRender.js";
 import { openModal, closeModal, applyDateChange } from "./calendar/calendarModal.js";
 
 import { updateTimeAndDate } from "./clock/clock.js";
@@ -92,9 +93,10 @@ function initApp() {
   }
 
   const citySelect = document.getElementById("city-select");
+  const savedCityId = localStorage.getItem("userCity") || "0";
+
   if (citySelect) {
     const customData = getJSON("last_custom_city");
-    const savedCityId = localStorage.getItem("userCity") || "0";
     if (savedCityId === "custom" && customData) updateCitySelector(customData);
     else citySelect.value = savedCityId;
     citySelect.addEventListener("change", (e) => {
@@ -104,7 +106,24 @@ function initApp() {
     });
   }
 
+  // El calendario debe abrir en el mes/día de la CIUDAD (si ya hay zona
+  // horaria guardada), no en el del dispositivo.
+  let lastCityDayKey = getCityToday().toDateString();
+  AppState.currentDate = getCityToday();
   renderCalendar(AppState.currentDate.getMonth(), AppState.currentDate.getFullYear());
+
+  // Cuando llega el clima (puede traer una zona horaria nueva), se
+  // vuelve a marcar "hoy". Si el día de la ciudad cambió, el calendario
+  // salta a ese mes; si no, respeta el mes que el usuario esté viendo.
+  on("weather:updated", () => {
+    const cityToday = getCityToday();
+    const key = cityToday.toDateString();
+    if (key !== lastCityDayKey) {
+      lastCityDayKey = key;
+      AppState.currentDate = cityToday;
+    }
+    renderCalendar(AppState.currentDate.getMonth(), AppState.currentDate.getFullYear());
+  });
   updateTimeAndDate();
   getWeatherData();
 
