@@ -12,7 +12,7 @@ import { monthNames } from "../core/dateUtils.js";
  */
 export function getCityToday() {
   let tz = null;
-  try { tz = localStorage.getItem("current_timezone"); } catch (e) { /* sin storage */ }
+  try { tz = localStorage.getItem("current_timezone"); } catch { /* sin storage */ }
 
   if (tz) {
     try {

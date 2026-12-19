@@ -33,35 +33,53 @@ async function fetchAqi(airQualityUrl) {
   }
 }
 
-export async function loadWeather(lat, lon, locationObj = null, force = false) {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto&forecast_days=7&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,surface_pressure,wind_speed_10m,wind_gusts_10m,visibility,dew_point_2m,precipitation,precipitation_probability,rain,showers,snowfall,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,shortwave_radiation,direct_radiation,diffuse_radiation,cape,uv_index&hourly=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation_probability,precipitation,rain,showers,snowfall,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,weather_code,visibility,wind_speed_10m,wind_gusts_10m,wind_direction_10m,shortwave_radiation,direct_radiation,diffuse_radiation,cape,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,precipitation_sum,rain_sum,showers_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max`;
+// Variables que se piden a Open-Meteo (una sola definición para toda la app)
+const OM_CURRENT = "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,surface_pressure,wind_speed_10m,wind_gusts_10m,visibility,dew_point_2m,precipitation,precipitation_probability,rain,showers,snowfall,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,shortwave_radiation,direct_radiation,diffuse_radiation,cape,uv_index";
+const OM_HOURLY = "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation_probability,precipitation,rain,showers,snowfall,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,weather_code,visibility,wind_speed_10m,wind_gusts_10m,wind_direction_10m,shortwave_radiation,direct_radiation,diffuse_radiation,cape,uv_index,is_day";
+const OM_DAILY = "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,precipitation_sum,rain_sum,showers_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max";
 
+/**
+ * Consulta Open-Meteo + calidad del aire + WeatherAPI.com en paralelo
+ * y devuelve el clima ya mezclado junto con el AQI. Usada tanto por la
+ * búsqueda de ciudad (loadWeather) como por la carga normal
+ * (getWeatherData), que antes duplicaban todo este bloque.
+ * Lanza error solo si Open-Meteo viene incompleto (ver blendWeatherData).
+ */
+async function fetchBlendedWeather(lat, lon) {
+  const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto&forecast_days=7&current=${OM_CURRENT}&hourly=${OM_HOURLY}&daily=${OM_DAILY}`;
   const airQualityUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=european_aqi&timezone=auto`;
 
+  const [weatherRes, aqi, weatherApiComData] = await Promise.all([
+    fetch(weatherUrl),
+    fetchAqi(airQualityUrl), // nunca lanza: null si falla
+    fetchWeatherApiCom(lat, lon) // nunca lanza: null si falla o no hay key/proxy
+  ]);
+
+  const data = blendWeatherData(await weatherRes.json(), weatherApiComData);
+  const aqiData = { aqi, ...getAQIDetails(aqi) };
+  return { data, aqiData };
+}
+
+/** Pinta el bloque de calidad del aire (también se usa al leer desde caché). */
+function applyAqiToDom({ status, advice, iconClass }) {
+  const statusEl = document.getElementById("aqi-status");
+  const adviceEl = document.getElementById("aqi-advice");
+  const iconEl = document.getElementById("aqi-icon-dynamic");
+
+  if (statusEl) statusEl.textContent = status;
+  if (adviceEl) adviceEl.textContent = advice;
+  if (iconEl) iconEl.className = `fas ${iconClass} aqi-icon`;
+}
+
+export async function loadWeather(lat, lon, locationObj = null) {
   try {
-    const [response, aqi, weatherApiComData] = await Promise.all([
-      fetch(url),
-      fetchAqi(airQualityUrl), // nunca lanza: null si falla
-      fetchWeatherApiCom(lat, lon) // nunca lanza: devuelve null si falla
-    ]);
-    const rawData = await response.json();
-    const data = blendWeatherData(rawData, weatherApiComData);
-
-    // -------- AQI (misma lógica centralizada que getWeatherData) --------
-    const { status, advice, iconClass } = getAQIDetails(aqi);
-
-    const statusEl = document.getElementById("aqi-status");
-    const adviceEl = document.getElementById("aqi-advice");
-    const iconEl = document.getElementById("aqi-icon-dynamic");
-
-    if (statusEl) statusEl.textContent = status;
-    if (adviceEl) adviceEl.textContent = advice;
-    if (iconEl) iconEl.className = `fas ${iconClass} aqi-icon`;
+    const { data, aqiData } = await fetchBlendedWeather(lat, lon);
+    applyAqiToDom(aqiData);
 
     data.cachedAt = Date.now();
-    data.aqiData = { aqi, status, advice, iconClass };
+    data.aqiData = aqiData;
     setJSON("weather_cache_data", data);
-    setItem("weather_cache_city", "custom"); // antes no se guardaba: podía confundir al refresco automático de 15 min
+    setItem("weather_cache_city", "custom"); // evita confundir al refresco automático de 15 min
 
     displayWeatherData(data, -1, locationObj);
     emit("weather:updated", { data, cityId: -1, locationObj });
@@ -110,49 +128,16 @@ export async function getWeatherData(forceUpdate = false, roundUpToNextHour = fa
     (ahora - cachedData.cachedAt < CACHE_DURATION)
   ) {
     // Mostrar también AQI desde caché si existe
-    if (cachedData.aqiData) {
-      const { status, advice, iconClass } = cachedData.aqiData;
-      const statusEl = document.getElementById("aqi-status");
-      const adviceEl = document.getElementById("aqi-advice");
-      const iconEl = document.getElementById("aqi-icon-dynamic");
-
-      if (statusEl) statusEl.textContent = status;
-      if (adviceEl) adviceEl.textContent = advice;
-      if (iconEl) iconEl.className = `fas ${iconClass} aqi-icon`;
-    }
+    if (cachedData.aqiData) applyAqiToDom(cachedData.aqiData);
 
     displayWeatherData(cachedData, cityId, locationObj);
     emit("weather:updated", { data: cachedData, cityId, locationObj });
     return;
   }
 
-  // ------------- URLs API -------------
-  const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto&forecast_days=7&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,surface_pressure,wind_speed_10m,wind_gusts_10m,visibility,dew_point_2m,precipitation,precipitation_probability,rain,showers,snowfall,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,shortwave_radiation,direct_radiation,diffuse_radiation,cape,uv_index&hourly=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation_probability,precipitation,rain,showers,snowfall,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,weather_code,visibility,wind_speed_10m,wind_gusts_10m,wind_direction_10m,shortwave_radiation,direct_radiation,diffuse_radiation,cape,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,precipitation_sum,rain_sum,showers_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max`;
-
-  const airQualityUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=european_aqi&timezone=auto`;
-
   try {
-    const [weatherRes, aqi, weatherApiComData] = await Promise.all([
-      fetch(weatherUrl),
-      fetchAqi(airQualityUrl), // nunca lanza: null si falla
-      fetchWeatherApiCom(lat, lon) // segunda fuente; nunca lanza, devuelve null si falla o no hay key/proxy
-    ]);
-
-    const rawWeatherData = await weatherRes.json();
-
-    // -------- MEZCLA CON WEATHERAPI.COM (mayor precisión) --------
-    const weatherData = blendWeatherData(rawWeatherData, weatherApiComData);
-
-    // -------- LÓGICA AQI (centralizada en airQuality.js) --------
-    const { status, advice, iconClass } = getAQIDetails(aqi);
-
-    const statusEl = document.getElementById("aqi-status");
-    const adviceEl = document.getElementById("aqi-advice");
-    const iconEl = document.getElementById("aqi-icon-dynamic");
-
-    if (statusEl) statusEl.textContent = status;
-    if (adviceEl) adviceEl.textContent = advice;
-    if (iconEl) iconEl.className = `fas ${iconClass} aqi-icon`;
+    const { data: weatherData, aqiData } = await fetchBlendedWeather(lat, lon);
+    applyAqiToDom(aqiData);
 
     // -------- GUARDAR CACHÉ --------
     // La actualización "en punto" se dispara 6 segundos antes (ver
@@ -164,16 +149,11 @@ export async function getWeatherData(forceUpdate = false, roundUpToNextHour = fa
     // caso; el resto de las actualizaciones (cada 15 min) siguen
     // mostrando el momento real en que se completaron, sin tocar.
     weatherData.cachedAt = roundUpToNextHour ? getNextRoundHourTimestamp(ahora) : ahora;
-    weatherData.aqiData = { aqi, status, advice, iconClass };
+    weatherData.aqiData = aqiData;
 
     setJSON("weather_cache_data", weatherData);
     setItem("weather_cache_version", CACHE_VERSION);
     setItem("weather_cache_city", cityId);
-    if (aqi !== null) {
-      setItem("last_aqi_value", aqi);
-      setItem("last_aqi_desc", status);
-      setItem("last_aqi_advice", advice);
-    }
 
     displayWeatherData(weatherData, cityId, locationObj);
     emit("weather:updated", { data: weatherData, cityId, locationObj });

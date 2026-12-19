@@ -13,7 +13,7 @@ import { on } from "./core/events.js";
 import { ensureCacheVersion, getJSON, isCacheVersionValid } from "./core/storage.js";
 import { monthNames } from "./core/dateUtils.js";
 
-import { CityManager, setupSearch, updateCitySelector } from "./weather/citySearch.js";
+import { setupSearch, updateCitySelector } from "./weather/citySearch.js";
 import { getWeatherData, startWeatherAutoUpdate } from "./weather/weatherApi.js";
 import { renderHourlyForecast } from "./weather/weatherRender.js";
 import { initRainEffect } from "./weather/rainEffect.js";

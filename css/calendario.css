@@ -30,14 +30,13 @@
     --title-text: #666;
 }
 
-.theme-red-date,
-.theme-transparent {
+.theme-red-date {
     --primary-red: #ffffff;
     --text-black: #f0f0f0;
     --text-muted: #E3E2E0;
     --text-side: #cccccc;
     --bg-gray: transparent;
-    --card-bg: rgba(0, 0, 0, 0.35);
+    --card-bg: rgba(0, 61, 117, 0.2);
     --border-color: rgba(255, 255, 255, 0.2);
     --sunday-color: rgb(195, 30, 36);
     --today-bg: rgba(121, 121, 121, 0.5);
@@ -64,8 +63,7 @@ html {
     transition: background 0.3s ease, color 0.3s ease;
 }
 
-.theme-red-date::before,
-.theme-transparent::before {
+.theme-red-date::before {
     content: "";
     position: fixed;
     top: 0;
@@ -107,6 +105,11 @@ html {
     padding: 15px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
     border: 1px solid var(--border-color);
+    /* Red de seguridad: si en alguna combinación de pantalla el
+       contenido (encabezado + tabla + footer) no cabe del todo en los
+       95vh, que se pueda hacer scroll para llegar al botón "Volver" en
+       vez de que quede cortado sin ninguna forma de alcanzarlo. */
+    overflow-y: auto;
 }
 
 .calendar-header {
@@ -143,11 +146,12 @@ html {
 
 .calendar-table {
     width: 100%;
-    flex-grow: 1;
+    flex: 1 1 0%;
+    height: 0;
+    min-height: 0;
     border-collapse: collapse;
     table-layout: fixed;
     margin-top: 5px;
-    height: 100%;
 }
 
 .calendar-table th {
@@ -201,28 +205,6 @@ html {
     background-color: var(--today-bg) !important;
     outline: 2px solid var(--primary-red);
     outline-offset: -2px;
-}
-
-/* Estilo para el nombre del festivo */
-.holiday-name {
-    display: block;
-    font-size: 0.6rem;
-    color: var(--text-black);
-    /* Un rojo que resalte en el fondo oscuro */
-    font-weight: bold;
-    text-transform: uppercase;
-    margin-top: 2px;
-    line-height: 1.1;
-}
-
-/* Resaltado opcional del cuadro del día */
-.is-holiday {
-    border: 1px solid rgba(231, 76, 60, 0.3) !important;
-}
-
-/* Protección OLED: ocultar en modo minimalista */
-.minimal-mode .holiday-name {
-    display: none;
 }
 
 /* ======================================================= */
@@ -286,8 +268,7 @@ html {
     padding: 10px;
 }
 
-.theme-dark select option,
-.theme-transparent select option {
+.theme-dark select option {
     background-color: #333;
     color: var(--text-muted);
 }
@@ -323,6 +304,7 @@ html {
     display: flex;
     justify-content: flex-end;
     padding-top: 10px;
+    margin-top: 8px;
     flex-shrink: 0;
 }
 
@@ -427,6 +409,15 @@ html {
         padding-bottom: 2px;
     }
 
+    .calendar-footer {
+        padding-top: 5px;
+    }
+
+    .btn-back {
+        padding: 4px 12px;
+        font-size: 0.75rem;
+    }
+
     /* Pantallas muy bajas en horizontal (tablet acostada, celular
        apaisado): el modal necesita menos margen vertical y algo más
        de scroll interno para no quedar cortado */
@@ -439,49 +430,6 @@ html {
 /* ======================================================= */
 /* 6. TEMA AMOLED (NEGRO PURO)                              */
 /* ======================================================= */
-
-.theme-amoled {
-    --primary-red: #e0e0e0;
-    /* rojo suavizado */
-    --text-black: #e0e0e0;
-    --text-muted: #888;
-    --text-side: #777;
-    --bg-gray: #000000;
-    --card-bg: #000000;
-    --border-color: rgba(255, 255, 255, 0.08);
-    --sunday-color: #ff4d4d;
-    --today-bg: rgba(95, 95, 95, 0.15);
-    --btn-text: #e0e0e0;
-    --title-text: #000;
-}
-
-/* Quitamos glass y sombras */
-.theme-amoled .calendar-container {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    box-shadow: none;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-/* Encabezado más limpio */
-.theme-amoled .calendar-header {
-    border-bottom: 2px solid var(--primary-red);
-}
-
-/* Celdas menos contrastadas */
-.theme-amoled .calendar-table td {
-    border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-/* Hoy menos agresivo */
-.theme-amoled .is-today {
-    outline: 1px solid var(--primary-red);
-}
-
-/* Modal adaptado */
-.theme-amoled .modal-content {
-    box-shadow: none;
-}
 
 /* ======================================================= */
 /* 7. TEMA AMOLED PRO 24/7                                  */

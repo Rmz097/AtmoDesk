@@ -8,18 +8,12 @@
 export const AppState = {
   currentDate: new Date(),
   nodes: {},      // referencias DOM cacheadas (reloj, luna, etc.)
-  weather: null,  // último payload de clima recibido
-  city: null,     // ciudad actualmente seleccionada
 
   // Bloqueos / flags que antes eran variables globales sueltas
   voice: {
     speakingNow: false,
     lastAnnouncementSecond: null,
-    lastHourlyAnnouncement: null,
-    enabled: false
-  },
-  rain: {
-    running: false
+    lastHourlyAnnouncement: null
   },
   moon: {
     lastCalcDate: null,

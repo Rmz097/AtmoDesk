@@ -9,8 +9,6 @@ import { updateWeatherBackground } from "./weatherBackground.js";
 import { CityManager } from "./citySearch.js";
 import { abbreviateMexicanState, countryCodeToFlag } from "./locationFormat.js";
 
-const rainIcon = "";
-
 /**
  * Formatea un valor numérico de forma segura: si no hay dato (null,
  * undefined, NaN) devuelve "--" en vez de "0°", "NaN%" o "null%", que
@@ -112,7 +110,7 @@ export function renderWeeklyForecast(data) {
     card.innerHTML = `
                 <span class="day-label">${dayName}</span>
                 <div class="day-icon">${weather.icon}</div>
-                <div class="day-rain">🌧️${rainIcon} ${dailyRain === "--" ? "--" : dailyRain + "%"}</div>
+                <div class="day-rain">🌧️${dailyRain === "--" ? "--" : dailyRain + "%"}</div>
                 <div class="day-temps">
                     <span class="max">${fmt(data.daily.temperature_2m_max?.[i], Math.round, "°")}</span>
                     <span class="min">${fmt(data.daily.temperature_2m_min?.[i], Math.round, "°")}</span>
@@ -372,7 +370,7 @@ export function displayWeatherData(data, cityId, locationObj = null) {
 
   setText("rain-probability", `${fmt(c.precipitation_probability, Math.round, "%")}`);
   const rp = document.getElementById("rain-probability");
-  if (rp) rp.innerHTML = `${rainIcon} ${fmt(c.precipitation_probability, Math.round, "%")}`;
+  if (rp) rp.innerHTML = `${fmt(c.precipitation_probability, Math.round, "%")}`;
 
   setText("temp-day", fmt(d0("temperature_2m_max"), Math.round, "°"));
   setText("temp-night", fmt(d0("temperature_2m_min"), Math.round, "°"));

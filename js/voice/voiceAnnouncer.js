@@ -141,7 +141,6 @@ export async function announceWeather(forceUpdate = true) {
   utterance.onend = () => {
     bell.play();
     AppState.voice.speakingNow = false;
-    console.log("Voz finalizada. Bloqueo liberado.");
   };
 
   utterance.onerror = () => {

@@ -30,7 +30,7 @@ export function updateTimeAndDate() {
 
   if (AppState.nodes.weekNumber) AppState.nodes.weekNumber.textContent = now.getWeek();
 
-  if (!AppState.moon.lastCalcDate || now.getDate() !== AppState.moon.lastCalcDate) {
+  if (!AppState.moon.lastCalcDate || now.toDateString() !== AppState.moon.lastCalcDate) {
     const moonIdxCalc = getMoonPhaseIndex(now);
     AppState.moon.cachedIndex = moonIdxCalc;
     AppState.moon.lastCalcDate = now.toDateString();

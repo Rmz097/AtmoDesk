@@ -32,6 +32,26 @@ $url = "https://api.weatherapi.com/v1/forecast.json?"
      . "&q=" . urlencode($lat . "," . $lon)
      . "&days=3&aqi=no&alerts=no";
 
+// ---------- Caché en servidor (5 min) ----------
+// Varios dispositivos/pestañas pidiendo la misma ciudad comparten una
+// sola llamada a WeatherAPI.com (menos consumo de cuota y más rápido).
+// Si el servidor no permite escribir en la carpeta temporal, simplemente
+// se omite la caché y todo funciona igual que antes.
+$CACHE_TTL = 300;
+$cacheFile = sys_get_temp_dir() . "/wapi_" . md5(round($lat, 2) . "," . round($lon, 2)) . ".json";
+
+header('Content-Type: application/json; charset=utf-8');
+// Sin "Access-Control-Allow-Origin": el dashboard llama a este archivo
+// desde su mismo dominio, y así nadie más puede usar tu key desde otro sitio.
+
+if (is_readable($cacheFile) && (time() - filemtime($cacheFile)) < $CACHE_TTL) {
+    $cached = @file_get_contents($cacheFile);
+    if ($cached !== false && $cached !== "") {
+        echo $cached;
+        exit;
+    }
+}
+
 $context = stream_context_create([
     "http" => [
         "timeout" => 8, // segundos, para no dejar la tablet esperando si WeatherAPI no responde
@@ -40,15 +60,19 @@ $context = stream_context_create([
 
 $response = @file_get_contents($url, false, $context);
 
-// ---------- CORS: permite que tu propio dashboard llame a este proxy ----------
-header('Access-Control-Allow-Origin: *');
-header('Content-Type: application/json; charset=utf-8');
-
 if ($response === false) {
+    // Si hay una copia vieja, es mejor servirla que dejar al dashboard sin segunda fuente
+    $stale = is_readable($cacheFile) ? @file_get_contents($cacheFile) : false;
+    if ($stale !== false && $stale !== "") {
+        echo $stale;
+        exit;
+    }
     http_response_code(502);
     echo json_encode(["error" => "No se pudo contactar a WeatherAPI.com."]);
     exit;
 }
+
+@file_put_contents($cacheFile, $response, LOCK_EX);
 
 // Reenviamos tal cual la respuesta de WeatherAPI.com al navegador
 echo $response;

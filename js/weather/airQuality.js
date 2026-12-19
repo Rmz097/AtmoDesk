@@ -2,38 +2,7 @@
 // CALIDAD DEL AIRE (AQI)
 // ======================================
 
-export async function getAirQuality(lat, lon) {
-  const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=european_aqi,pm2_5,pm10&timezone=auto`;
-  try {
-    const response = await fetch(url);
-    const data = await response.json();
-    return {
-      aqi: data.current.european_aqi,
-      pm25: data.current.pm2_5,
-      desc: getAQIDescription(data.current.european_aqi)
-    };
-  } catch (e) {
-    console.error("Error calidad aire:", e);
-    return null;
-  }
-}
-
-export function getAQIDescription(aqi) {
-  if (aqi < 0) return "Desconocida";
-  if (aqi <= 20) return "Excelente";
-  if (aqi <= 40) return "Buena";
-  if (aqi <= 60) return "Moderada";
-  if (aqi <= 80) return "Mala";
-  if (aqi <= 100) return "Muy Mala";
-  return "Extremadamente Mala";
-}
-
-/**
- * Antes este bloque (status + advice + iconClass) estaba escrito a mano
- * dentro de getWeatherData(), en paralelo a getAQIDescription() de
- * arriba. Se centraliza aquí para que weatherApi.js solo tenga que
- * llamar a una función.
- */
+/** Estado, consejo e ícono según el índice europeo de calidad del aire (AQI). */
 export function getAQIDetails(aqi) {
   // Servicio caído / sin dato: nunca debe caer en "Extremadamente mala"
   if (aqi === null || aqi === undefined || Number.isNaN(aqi)) {

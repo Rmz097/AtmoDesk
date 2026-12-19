@@ -163,9 +163,46 @@ body::-webkit-scrollbar {
 
 .time-box {
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
-    min-height: 180px;
+    gap: 28px;
+    min-height: 280px;
+    flex: 1.25;
+}
+
+/* ====================================== */
+/* Mini pronóstico por hora (bajo el reloj) */
+/* ====================================== */
+/* Aprovecha el espacio vacío que quedaba debajo del reloj grande —
+   usa datos ya cargados, no dispara ninguna llamada nueva a las APIs. */
+.mini-hourly {
+    display: flex;
+    gap: 28px;
+    justify-content: center;
+}
+
+.mini-hourly-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.mini-hourly-item .mini-hour {
+    font-size: 0.8rem;
+    color: var(--text-color-secondary);
+}
+
+.mini-hourly-item .mini-icon {
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.mini-hourly-item .mini-temp {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-color-primary);
 }
 
 #current-time {
@@ -179,17 +216,17 @@ body::-webkit-scrollbar {
 }
 
 #main-time {
-    font-size: 8rem;
+    font-size: 10rem;
     font-weight: 900;
 }
 
 #current-seconds {
-    font-size: 3rem;
+    font-size: 3.6rem;
     font-weight: 700;
 }
 
 .separator {
-    font-size: 3rem;
+    font-size: 3.6rem;
     font-weight: 700;
     color: var(--text-color-primary);
     line-height: 1;
@@ -227,6 +264,16 @@ body::-webkit-scrollbar {
     font-weight: 700;
     color: var(--text-color-primary);
     margin-bottom: 5px;
+}
+
+/* Cuando la ubicación vive dentro de date-box (experimento: unificar
+   "dónde y cuándo" en una sola tarjeta) necesita más aire antes del
+   día, ya que ahí ya no hay un "update-toast" debajo que la separe. */
+.date-box .location {
+    margin-bottom: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    opacity: 0.9;
 }
 
 /* Ícono de bandera (librería flag-icons) en vez del emoji de bandera:
@@ -296,9 +343,10 @@ body::-webkit-scrollbar {
     flex-direction: column;
     justify-content: space-between;
     align-items: center;
-    padding: 30px 20px;
+    padding: 22px 20px;
     align-self: stretch;
-    min-height: 380px;
+    min-height: 260px;
+    flex: 0.75;
 }
 
 a {
@@ -314,7 +362,7 @@ a {
 }
 
 #date-number {
-    font-size: 8rem;
+    font-size: 6.5rem;
     font-weight: 900;
     line-height: 1;
     font-variant-numeric: tabular-nums;
@@ -472,15 +520,6 @@ a {
     font-variant-numeric: tabular-nums;
 }
 
-#moon-phase-detail {
-    text-align: center;
-    width: 100%;
-}
-
-.letter-min {
-    font-size: 0.6rem;
-}
-
 /* ====================================== */
 /* 6. Calidad del Aire (Ajustado)         */
 /* ====================================== */
@@ -570,7 +609,6 @@ a {
 }
 
 /* Ajustes para Temas AMOLED (Mejora de contraste) */
-.theme-amoled .aqi-container,
 .theme-amoled-pro .aqi-container {
     border-left: 1px solid rgba(255, 255, 255, 0.05);
 }
@@ -619,10 +657,8 @@ a {
     }
 }
 
-
 body.theme-dark,
 body.theme-light,
-body.theme-amoled,
 body.theme-amoled-pro {
     background-image: none !important;
 }
@@ -716,21 +752,6 @@ body.theme-amoled-pro {
 
 :-moz-full-screen .container {
     transform: scale(1.13);
-    transform-origin: center center;
-}
-
-body.fullscreen-mode {
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden !important;
-    /* Quita la barra de desplazamiento */
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-body.fullscreen-mode .container {
-    transform: scale(1.1);
     transform-origin: center center;
 }
 
@@ -832,16 +853,15 @@ body.fullscreen-mode .container {
     }
 
     #main-time {
-        font-size: clamp(7rem, 21vw, 12rem);
+        font-size: clamp(8rem, 24vw, 14rem);
     }
 
     #current-seconds,
     .separator {
-        font-size: clamp(2.3rem, 5.5vw, 3.5rem);
+        font-size: clamp(2.6rem, 6.5vw, 4rem);
     }
 
     /* ===== Fecha ===== */
-    #current-date-full,
     #clock-date-mobile {
         display: block;
         margin-top: 10px;
@@ -859,8 +879,7 @@ body.fullscreen-mode .container {
     /* ===== Fullscreen fix ===== */
     :fullscreen .container,
     :-webkit-full-screen .container,
-    :-moz-full-screen .container,
-    body.fullscreen-mode .container {
+    :-moz-full-screen .container {
         transform: none !important;
     }
 
@@ -1001,24 +1020,6 @@ body.fullscreen-mode .container {
     color: #7b7b7b;
 }
 
-.flash-cache {
-    animation: flash-green 1s ease-out;
-}
-
-@keyframes flash-green {
-    0% {
-        color: #2ecc71;
-        font-weight: bold;
-        transform: scale(1.05);
-    }
-
-    100% {
-        color: inherit;
-        font-weight: normal;
-        transform: scale(1);
-    }
-}
-
 /* ====================================== */
 /* 8. Estilos del Buscador                */
 /* ====================================== */
@@ -1109,13 +1110,6 @@ body.fullscreen-mode .container {
     font-size: 1rem;
     font-weight: 700;
     color: white;
-}
-
-.result-item .region-name,
-.result-item .country-info,
-.result-item .region-state {
-    font-size: 0.8rem;
-    color: #ccc;
 }
 
 .result-item:hover,
@@ -1479,12 +1473,6 @@ input:checked+.slider:before {
     font-variant-numeric: tabular-nums;
 }
 
-.unit {
-    font-size: 0.75rem;
-    opacity: 0.7;
-    margin-left: 2px;
-}
-
 /*================*/
 #main-time,
 #current-seconds,
@@ -1495,27 +1483,6 @@ input:checked+.slider:before {
 #main-time,
 #current-seconds {
     transition: transform 0.15s ease, opacity 0.15s ease;
-}
-
-.temp-bar {
-    width: 100%;
-    height: 6px;
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 10px;
-    position: relative;
-    margin-top: 10px;
-}
-
-.temp-current {
-    width: 12px;
-    height: 12px;
-    background: white;
-    border-radius: 50%;
-    position: absolute;
-    top: -3px;
-    left: 50%;
-    transform: translateX(-50%);
-    box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
 }
 
 #rain-canvas {
