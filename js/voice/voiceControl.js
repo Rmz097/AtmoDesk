@@ -42,6 +42,14 @@ export function initVoiceControl() {
     // A. AUTO-ACTIVACIÓN Y ANUNCIO DE LAS 07:00:00 (Fuerza API)
     if (h === 7 && m === 0 && AppState.voice.lastHourlyAnnouncement !== "7:0") {
       AppState.voice.lastHourlyAnnouncement = "7:0";
+
+      // Auto-activación: la voz se apaga sola a las 21:01, así que cada
+      // mañana a las 7:00 se vuelve a encender antes de anunciar.
+      if (voiceToggle && !voiceToggle.checked) {
+        voiceToggle.checked = true;
+        setItem("voice_announcement_enabled", "true");
+      }
+
       announceWeather(true);
     }
     // B. ANUNCIO DE CADA HORA EN PUNTO (Fuerza API)

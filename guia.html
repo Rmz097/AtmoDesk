@@ -4,106 +4,352 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AtmoDesk | Manual del Clima</title>
+    <meta name="description" content="Guía de AtmoDesk: cómo usarlo, qué significa cada dato del clima y qué hacer según el clima.">
+    <title>AtmoDesk | Guía del Clima</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./css/guia.css">
-    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="./img/icon.ico" />
 </head>
 
 <body>
 
-  <nav class="navbar">
-    <div class="logo">
-        <img src="./img/logo.png" alt="Logo AtmoDesk" class="logo-img">
-        <span>Manual AtmoDesk</span>
-    </div>
-    <ul class="nav-links">
-        <li><a href="./index.html">Página principal</a></li>
-        <li><a href="#interfaz">Módulos</a></li>
-        <li><a href="#metodo-rapido">Método Rápido</a></li>
-        <li><a href="#variables">Variables</a></li>
-        <li><a href="#vida-diaria">Vida Diaria</a></li>
-    </ul>
-</nav>
+    <nav class="navbar">
+        <div class="logo">
+            <img src="./img/logo.png" alt="Logo AtmoDesk" class="logo-img">
+            <span>Guía AtmoDesk</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="./index.html">Página principal</a></li>
+            <li><a href="#inicio">Empieza aquí</a></li>
+            <li><a href="#pantalla">La pantalla</a></li>
+            <li><a href="#funciones">Funciones</a></li>
+            <li><a href="#entender">Entender el clima</a></li>
+            <li><a href="#prepararte">Cómo prepararte</a></li>
+            <li><a href="#preguntas">Preguntas</a></li>
+            <li><a href="#glosario">Glosario</a></li>
+        </ul>
+    </nav>
 
     <header class="hero">
-        <h1>Guía Inteligente del Clima</h1>
-        <p>Aprende a interpretar el clima como un meteorólogo: entiende el bochorno, si conviene salir, hacer ejercicio
-            o protegerte del sol.</p>
+        <h1>Guía de AtmoDesk</h1>
+        <p>Aprende a usar AtmoDesk, qué significa cada dato y qué hacer cuando el clima cambia: cuándo llevar
+            paraguas, cuándo protegerte del sol y cuándo mejor quedarte en casa.</p>
+        <div class="hero-actions">
+            <a class="chip" href="#inicio">Quiero empezar</a>
+            <a class="chip" href="#entender">¿Qué significa cada dato?</a>
+            <a class="chip" href="#prepararte">¿Qué hago si…?</a>
+            <a class="chip" href="#preguntas">Algo no funciona</a>
+        </div>
     </header>
 
     <main class="container">
 
-        <!-- MÓDULOS DE LA INTERFAZ -->
-        <section id="interfaz" class="manual-section">
-            <h2>1. Módulos del Dashboard</h2>
+        <!-- ============ 1. EMPIEZA AQUÍ ============ -->
+        <section id="inicio" class="manual-section">
+            <h2>Empieza aquí</h2>
+            <p class="section-intro">En menos de un minuto ya sabes usar AtmoDesk. Todo lo demás de esta guía es para
+                cuando quieras saber más.</p>
+
+            <ol class="steps">
+                <li>
+                    <h3>Elige tu ciudad</h3>
+                    <p>En el <strong>panel de controles</strong> (a la derecha de la pantalla), abre
+                        <strong>Ubicación</strong> y elige una ciudad de la lista. Si no está, escribe su nombre en
+                        <strong>Buscar ciudad…</strong>: puedes buscar cualquier ciudad del mundo. AtmoDesk recuerda la
+                        última que elegiste.</p>
+                </li>
+                <li>
+                    <h3>Lee lo esencial</h3>
+                    <p>Arriba a la izquierda está la <strong>temperatura</strong> y cómo está el cielo. Junto a ella, la
+                        <strong>calidad del aire</strong>. Debajo, la <strong>sensación térmica</strong> y la
+                        probabilidad de lluvia. Con eso ya sabes cómo vestirte y si llevas paraguas.</p>
+                </li>
+                <li>
+                    <h3>Toca para ver más</h3>
+                    <p>Toca la tarjeta de <strong>Detalles del clima</strong> para ver el pronóstico hora por hora y de
+                        7 días. Toca la tarjeta de la <strong>fecha</strong> para abrir el calendario.</p>
+                </li>
+            </ol>
+
+            <div class="callout ok" style="margin-top:1.2rem;">
+                ✅ <strong>No tienes que actualizar nada.</strong> AtmoDesk se actualiza solo cada 15 minutos (a las
+                :00, :15, :30 y :45). Arriba del número de temperatura verás la hora de la
+                <strong>última actualización</strong>.
+            </div>
+
+            <h3 class="sub">Antes de salir, mira estos 4 datos</h3>
+            <div class="card highlight-card">
+                <ul class="rule-list">
+                    <li><span><strong>Prob. de precipitación</strong> a partir de 60%</span> <strong class="tag tag-info">Lleva paraguas</strong></li>
+                    <li><span><strong>Sensación térmica</strong> (no solo la temperatura)</span> <strong class="tag tag-gold">Elige tu ropa</strong></li>
+                    <li><span><strong>Índice UV</strong> de 6 en adelante</span> <strong class="tag tag-gold">Bloqueador y gorra</strong></li>
+                    <li><span><strong>Calidad del aire</strong> en “Mala” o peor</span> <strong class="tag tag-warn">Evita ejercicio afuera</strong></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ============ 2. LA PANTALLA ============ -->
+        <section id="pantalla" class="manual-section">
+            <h2>La pantalla principal, zona por zona</h2>
+            <p class="section-intro">Así está organizada la pantalla principal en una computadora o tablet. En el
+                celular se acomoda en una sola columna y conserva lo mismo.</p>
+
+            <div class="screen-map" role="img"
+                aria-label="Esquema de la pantalla principal con seis zonas: temperatura, calidad del aire, detalles del clima, fecha, reloj y panel de controles">
+                <div class="map-col">
+                    <div class="map-row">
+                        <div class="zone"><span class="letter">A</span>Temperatura y cielo<small>26° · Nubes y claros</small></div>
+                        <div class="zone"><span class="letter">B</span>Calidad del aire<small>Buena</small></div>
+                    </div>
+                    <div class="zone tall"><span class="letter">C</span>Detalles del clima<small>Sensación térmica, amanecer, atardecer, lluvia, humedad, viento, UV…</small></div>
+                </div>
+                <div class="map-col">
+                    <div class="zone"><span class="letter">D</span>Fecha, ciudad y fase lunar<small>Toca para abrir el calendario</small></div>
+                    <div class="zone tall"><span class="letter">E</span>Reloj<small>Hora de la ciudad elegida</small></div>
+                </div>
+                <div class="zone side"><span class="letter">F</span>Panel de controles<small>Ciudad, tema, voz, pantalla completa</small></div>
+            </div>
+
+            <ul class="legend">
+                <li><span class="letter">A</span>
+                    <div><strong>Temperatura y estado del cielo</strong>
+                        El número grande es la temperatura de ahora. A su lado, un ícono y una frase (“Despejado”,
+                        “Parcialmente nublado”, “Lluvia ligera”…). Abajo, la <em>máxima</em> y <em>mínima</em> del día.
+                        Arriba aparece la hora de la última actualización; mientras se actualiza ves un aviso
+                        ámbar de “Actualizando información”.</div>
+                </li>
+                <li><span class="letter">B</span>
+                    <div><strong>Calidad del aire</strong>
+                        Un nivel (de “Excelente” a “Extremadamente mala”) y un consejo corto. Si el servicio no
+                        responde verás “No disponible”; el resto de la pantalla sigue funcionando normal.</div>
+                </li>
+                <li><span class="letter">C</span>
+                    <div><strong>Detalles del clima</strong>
+                        <strong>Sensación térmica</strong>, hora de <strong>amanecer</strong> y
+                        <strong>atardecer</strong>, y ocho datos: probabilidad de precipitación, presión, humedad,
+                        viento, punto de rocío, visibilidad, nubosidad e índice UV. Toca la tarjeta para abrir el
+                        pronóstico completo.</div>
+                </li>
+                <li><span class="letter">D</span>
+                    <div><strong>Fecha y ubicación</strong>
+                        Muestra la ciudad, el día de la semana, la fecha, el <strong>número de semana</strong> del año
+                        y la <strong>fase de la luna</strong>. Toca la tarjeta para abrir el calendario.</div>
+                </li>
+                <li><span class="letter">E</span>
+                    <div><strong>Reloj</strong>
+                        La hora de la ciudad que elegiste (no la de tu dispositivo, si son distintas), con segundos.
+                        El pronóstico por hora lo encuentras en la pantalla de Detalles.</div>
+                </li>
+                <li class="side"><span class="letter">F</span>
+                    <div><strong>Panel de controles</strong>
+                        Aquí cambias la <strong>ubicación</strong>, el <strong>tema</strong> (Interfaz), activas el
+                        <strong>anuncio de hora por voz</strong>, abres esta guía y pasas a
+                        <strong>pantalla completa</strong>. Cuando no lo usas se vuelve casi transparente para no
+                        estorbar; pasa el cursor o tócalo para verlo completo.</div>
+                </li>
+            </ul>
+
+            <h3 class="sub">El fondo y las animaciones también te informan</h3>
             <div class="grid-cards-2col">
                 <article class="card">
-                    <span class="badge">Módulo 1</span>
-                    <h3>Vista Principal</h3>
-                    <p>Muestra temperatura actual, condición del cielo, ciudad, última actualización, calidad del aire,
-                        fecha completa y reloj digital en tiempo real.</p>
+                    <h3>🖼️ El fondo cambia con el clima y la hora</h3>
+                    <p>La foto de fondo cambia según el cielo (despejado, nublado, lluvia, niebla, nieve, granizo,
+                        tormenta) y si es de día o de noche. También hay una imagen para el amanecer y otra para el
+                        atardecer.</p>
+                    <div class="callout info">💡 El fondo con foto y las animaciones solo se ven en el tema
+                        <strong>Transparente</strong>. En los otros temas el fondo es liso.</div>
                 </article>
                 <article class="card">
-                    <span class="badge">Módulo 2</span>
-                    <h3>Línea de Tiempo Horaria</h3>
-                    <p>Pestañas conmutables entre <strong>Temperatura</strong>, <strong>Precipitación</strong> (%) y
-                        <strong>Viento</strong> (km/h y dirección) hora por hora.</p>
-                </article>
-                <article class="card">
-                    <span class="badge">Módulo 3</span>
-                    <h3>Pronóstico de 7 Días</h3>
-                    <p>Tarjetas semanales con estado del cielo, probabilidad de lluvia y temperaturas máximas/mínimas
-                        proyectadas.</p>
-                </article>
-                <article class="card">
-                    <span class="badge">Módulo 4</span>
-                    <h3>Calendario</h3>
-                    <p>Muestra los días del mes y año actual, anteriores y posteriores</p>
+                    <h3>🌧️ Animaciones</h3>
+                    <ul class="bullet-list">
+                        <li><strong>Lluvia:</strong> más gotas e inclinación si la lluvia es más fuerte.</li>
+                        <li><strong>Tormenta:</strong> lluvia con relámpagos y destellos.</li>
+                        <li><strong>Granizo:</strong> lluvia con perdigones de hielo.</li>
+                        <li><strong>Nieve:</strong> copos que flotan.</li>
+                        <li><strong>Niebla:</strong> bruma suave que avanza despacio.</li>
+                    </ul>
+                    <div class="callout info">💡 La lluvia, la nieve y las tormentas solo aparecen cuando <strong>dos
+                            fuentes de datos coinciden</strong> en que hay precipitación. Así se evitan falsas
+                        alarmas.</div>
                 </article>
             </div>
         </section>
 
-        <!-- MÉTODO RÁPIDO Y REGLAS CLAVE -->
-        <section id="metodo-rapido" class="manual-section">
-            <h2>2. Método Rápido de Interpretación</h2>
+        <!-- ============ 3. OTRAS PÁGINAS ============ -->
+        <section id="paginas" class="manual-section">
+            <h2>Las otras dos pantallas</h2>
+            <div class="grid-cards-2col">
+                <article class="card">
+                    <span class="badge">Pantalla 2</span>
+                    <h3>Detalles y pronóstico</h3>
+                    <p>Se abre al tocar la tarjeta de Detalles del clima.</p>
+                    <ul class="bullet-list" style="margin-top:.6rem;">
+                        <li><strong>Línea de tiempo por hora</strong> con tres pestañas:
+                            <strong>Temperatura</strong>, <strong>Precipitación</strong> (%) y
+                            <strong>Viento</strong> (km/h y dirección).</li>
+                        <li><strong>Pronóstico extendido de 7 días:</strong> cada tarjeta muestra el cielo, la
+                            probabilidad de lluvia y las temperaturas máxima y mínima.</li>
+                        <li><strong>Toca un día</strong> y la línea de tiempo de arriba cambia a las horas de ese día.
+                        </li>
+                        <li>El botón <strong>Volver</strong> te regresa a la pantalla principal.</li>
+                    </ul>
+                </article>
+                <article class="card">
+                    <span class="badge">Pantalla 3</span>
+                    <h3>Calendario</h3>
+                    <p>Se abre al tocar la tarjeta de la fecha.</p>
+                    <ul class="bullet-list" style="margin-top:.6rem;">
+                        <li><strong>Flechas ‹ ›</strong> junto al nombre del mes para ir al mes anterior o siguiente.
+                        </li>
+                        <li><strong>Toca el mes o el año</strong> para saltar a cualquier fecha.</li>
+                        <li><strong>Botón “Hoy”</strong> para regresar al día actual (aparece cuando estás viendo otro
+                            mes).</li>
+                        <li><strong>Transcurridos / Faltan:</strong> los días del año que ya pasaron y los que faltan.
+                        </li>
+                    </ul>
+                    <div class="callout info">⌨️ En computadora: <kbd>←</kbd> <kbd>→</kbd> cambian de mes y
+                        <kbd>T</kbd> vuelve a hoy.</div>
+                </article>
+            </div>
+
+            <h3 class="sub">Festivos y santoral (solo ciudades de México)</h3>
+            <div class="card">
+                <p>Si la ciudad que elegiste está en México, el calendario muestra además:</p>
+                <ul class="bullet-list" style="margin-top:.6rem;">
+                    <li><span class="dot red"></span><strong>Punto rojo:</strong> día festivo oficial.</li>
+                    <li><span class="dot orange"></span><strong>Punto naranja:</strong> fecha tradicional o conmemorativa
+                        (por ejemplo Semana Santa).</li>
+                    <li><strong>Santoral:</strong> el santo del día, escrito debajo de la fecha (en pantallas grandes).
+                    </li>
+                </ul>
+                <div class="callout info">Si eliges una ciudad de otro país, el calendario aparece limpio, sin festivos
+                    ni santoral.</div>
+            </div>
+        </section>
+
+        <!-- ============ 4. FUNCIONES ============ -->
+        <section id="funciones" class="manual-section">
+            <h2>Funciones que conviene conocer</h2>
+            <div class="grid-cards-2col">
+
+                <article class="card">
+                    <h3>🎨 Temas (Interfaz)</h3>
+                    <ul class="ranges">
+                        <li><strong>Transparente:</strong> fondo con foto y animaciones del clima.</li>
+                        <li><strong>Oscuro:</strong> fondo oscuro liso, cómodo de noche.</li>
+                        <li><strong>Claro:</strong> fondo claro, para lugares muy iluminados.</li>
+                        <li><strong>Amoled:</strong> negro puro para pantallas OLED. Activa una protección que mueve
+                            la imagen apenas un píxel de vez en cuando y la atenúa de madrugada.</li>
+                    </ul>
+                    <div class="callout info">AtmoDesk recuerda el tema que elegiste.</div>
+                </article>
+
+                <article class="card">
+                    <h3>🔊 Anuncio de hora por voz</h3>
+                    <p>Activa <strong>Sonido → Anunciar hora</strong> en el panel de controles. Cada hora en punto
+                        suena un timbre y una voz dice la hora, la calidad del aire, la temperatura y la sensación
+                        térmica.</p>
+                    <ul class="bullet-list" style="margin-top:.6rem;">
+                        <li>A las <strong>7:00</strong> se <strong>activa sola</strong>, actualiza los datos y saluda con “Buenos días”.</li>
+                        <li>A las <strong>9 de la noche</strong> añade “Buenas noches”.</li>
+                        <li>Se <strong>apaga sola a las 21:01</strong> y vuelve a encenderse a las 7:00 del día siguiente.
+                        </li>
+                    </ul>
+                    <div class="callout warning">⚠️ Los navegadores solo dejan sonar el timbre si tocaste la página
+                        al menos una vez desde que la abriste. Si oyes la voz pero no el timbre, toca la pantalla una
+                        vez.</div>
+                </article>
+
+                <article class="card">
+                    <h3>🔍 Cualquier ciudad del mundo</h3>
+                    <p>Escribe el nombre en <strong>Buscar ciudad…</strong> y elige un resultado. Aparecen la ciudad,
+                        el estado o región y el país, para que no confundas ciudades con el mismo nombre.</p>
+                    <p>La hora, el amanecer y el atardecer se ajustan a la zona horaria de esa ciudad.</p>
+                </article>
+
+                <article class="card">
+                    <h3>⛶ Pantalla completa</h3>
+                    <p>El botón <strong>Pantalla Completa</strong> del panel de controles oculta las barras del
+                        navegador. Es ideal si usas una tablet o un monitor como reloj y estación del clima. Para
+                        salir, pulsa <kbd>Esc</kbd>.</p>
+                </article>
+
+                <article class="card">
+                    <h3>🔄 Actualización y datos guardados</h3>
+                    <p>Los datos se renuevan solos cada 15 minutos. Si se pierde la conexión a internet, AtmoDesk
+                        sigue mostrando la última información guardada, así que revisa la hora de
+                        <strong>última actualización</strong> para saber qué tan reciente es.</p>
+                </article>
+
+                <article class="card">
+                    <h3>🧪 De dónde salen los datos</h3>
+                    <p>AtmoDesk combina dos servicios de pronóstico, <strong>Open-Meteo</strong> y
+                        <strong>WeatherAPI.com</strong>, y compara sus resultados antes de avisar de lluvia o
+                        tormenta. La calidad del aire viene de Open-Meteo.</p>
+                    <div class="callout warning">⚠️ Son pronósticos por computadora, no alertas oficiales. Ante un
+                        fenómeno peligroso consulta al
+                        <a href="https://smn.conagua.gob.mx" target="_blank" rel="noopener">Servicio Meteorológico
+                            Nacional</a> y a Protección Civil.</div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ============ 5. ENTENDER EL CLIMA ============ -->
+        <section id="entender" class="manual-section">
+            <h2>Entender cada dato</h2>
+            <p class="section-intro">Esto es lo que significa cada número de AtmoDesk y a partir de cuándo debe
+                importarte.</p>
+
+            <h3 class="sub">Reglas rápidas</h3>
             <div class="grid-cards-2col">
                 <article class="card highlight-card">
-                    <h3>⚡ Reglas Directas</h3>
+                    <h3>⚡ Reglas directas</h3>
                     <ul class="rule-list">
                         <li><span>Punto de rocío &gt; 20°C</span> <strong class="tag tag-warn">Bochorno</strong></li>
                         <li><span>Índice UV ≥ 6</span> <strong class="tag tag-gold">Protección solar</strong></li>
                         <li><span>Lluvia ≥ 60%</span> <strong class="tag tag-info">Lleva paraguas</strong></li>
                         <li><span>Viento ≥ 30 km/h</span> <strong class="tag tag-warn">Molesto</strong></li>
                         <li><span>Visibilidad &lt; 5 km</span> <strong class="tag tag-danger">Precaución</strong></li>
+                        <li><span>Calidad del aire “Mala” o peor</span> <strong class="tag tag-warn">Menos ejercicio afuera</strong></li>
                     </ul>
                 </article>
 
                 <article class="card">
-                    <h3>🌧️ Probabilidad de Lluvia</h3>
+                    <h3>🌧️ Probabilidad de lluvia</h3>
                     <ul class="ranges">
                         <li><strong>0–20%:</strong> Muy poco probable</li>
                         <li><strong>30–50%:</strong> Podría llover</li>
                         <li><strong>60–80%:</strong> Probable (lleva paraguas)</li>
                         <li><strong>90–100%:</strong> Casi seguro</li>
                     </ul>
-                    <div class="callout warning">
-                        ⚠️ Con lluvia ≥ 70% evita ropa clara o tenis delicados. En tormentas evita actividades al aire
-                        libre.
-                    </div>
+                    <div class="callout info">💡 El porcentaje dice <strong>qué tan probable</strong> es que llueva
+                        en la zona, no cuánto va a llover ni cuánto tiempo. Un 40% puede ser un chubasco fuerte o
+                        nada en tu calle.</div>
+                    <div class="callout warning">⚠️ Con lluvia ≥ 70% evita ropa clara o tenis delicados. En tormentas
+                        evita actividades al aire libre.</div>
                 </article>
             </div>
-        </section>
 
-        <!-- DESGLOSE DE VARIABLES EN 2 COLUMNAS -->
-        <section id="variables" class="manual-section">
-            <h2>3. Desglose de Parámetros Meteorológicos</h2>
+            <h3 class="sub">Cómo se siente el clima</h3>
             <div class="grid-cards-2col">
-
-                <!-- PUNTO DE ROCÍO -->
                 <article class="card">
-                    <h3>💦 Punto de Rocío (El más importante)</h3>
-                    <p class="desc">Indica qué tan húmedo se siente realmente el aire y explica el bochorno.</p>
+                    <h3>🌡️ Temperatura y sensación térmica</h3>
+                    <p class="desc">La <strong>temperatura</strong> es lo que marca un termómetro a la sombra. La
+                        <strong>sensación térmica</strong> es lo que tu cuerpo percibe: la humedad, el viento y el sol
+                        la modifican. Para decidir tu ropa, guíate por la sensación.</p>
+                    <ul class="bullet-list">
+                        <li><strong>Mayor que la real:</strong> alta humedad o calor.</li>
+                        <li><strong>Menor que la real:</strong> viento o frío.</li>
+                    </ul>
+                    <div class="callout danger">🥵 Si la sensación es 3–5°C mayor a la real, te cansarás mucho más
+                        rápido.</div>
+                </article>
+
+                <article class="card">
+                    <h3>💦 Punto de rocío (el más útil para el bochorno)</h3>
+                    <p class="desc">Indica qué tan húmedo se siente realmente el aire. A diferencia de la humedad
+                        relativa, no cambia tanto entre la mañana y la tarde.</p>
                     <ul class="ranges">
                         <li><strong>≤ 10°C:</strong> Aire seco</li>
                         <li><strong>10–15°C:</strong> Muy agradable</li>
@@ -112,31 +358,65 @@
                         <li><strong>22–24°C:</strong> Muy húmedo</li>
                         <li><strong>≥ 25°C:</strong> Sofocante</li>
                     </ul>
-                    <div class="callout info">
-                        💡 Si el punto de rocío supera los 20°C, el cuerpo batalla para enfriarse mediante el sudor.
-                    </div>
+                    <div class="callout info">💡 Si supera los 20°C, el cuerpo batalla para enfriarse mediante el
+                        sudor.</div>
                 </article>
 
-                <!-- ÍNDICE UV -->
+                <article class="card">
+                    <h3>💧 Humedad</h3>
+                    <p class="desc">Porcentaje de vapor de agua en el aire respecto al máximo que cabe a esa
+                        temperatura.</p>
+                    <ul class="ranges">
+                        <li><strong>Menos de 30%:</strong> Seco (labios y piel resecos)</li>
+                        <li><strong>30–60%:</strong> Confortable</li>
+                        <li><strong>Más de 60%:</strong> Húmedo; se siente más calor</li>
+                    </ul>
+                    <div class="callout warning">🏠 Si la humedad se mantiene alta durante días, hay riesgo de moho en
+                        casa. Ventila y usa ventilador o deshumidificador.</div>
+                </article>
+
                 <article class="card">
                     <h3>☀️ Índice UV</h3>
-                    <p class="desc">Mide la intensidad y peligro de la radiación solar.</p>
+                    <p class="desc">Mide la intensidad de la radiación solar que daña la piel y los ojos.</p>
                     <ul class="ranges">
                         <li><strong>0–2:</strong> Bajo</li>
                         <li><strong>3–5:</strong> Moderado</li>
-                        <li><strong>6–7:</strong> Alto (Usar bloqueador)</li>
-                        <li><strong>8–10:</strong> Muy alto (Evitar sol prolongado)</li>
-                        <li><strong>11+:</strong> Extremo (Buscar sombra constante)</li>
+                        <li><strong>6–7:</strong> Alto (usa bloqueador)</li>
+                        <li><strong>8–10:</strong> Muy alto (evita sol prolongado)</li>
+                        <li><strong>11+:</strong> Extremo (busca sombra constante)</li>
                     </ul>
-                    <div class="callout warning">
-                        ☀️ Aunque esté nublado, la radiación UV puede seguir siendo alta.
+                    <div class="callout warning">☀️ Aunque esté nublado, la radiación UV puede seguir siendo alta. Se
+                        ve más fuerte en las horas centrales del día.</div>
+                </article>
+            </div>
+
+            <h3 class="sub">Aire, viento y cielo</h3>
+            <div class="grid-cards-2col">
+                <article class="card">
+                    <h3>😷 Calidad del aire</h3>
+                    <p class="desc">AtmoDesk usa el índice europeo de calidad del aire (AQI): mientras más alto el
+                        número, peor el aire.</p>
+                    <div class="table-wrap">
+                        <table class="data">
+                            <thead>
+                                <tr><th>Nivel en pantalla</th><th>Índice</th><th>Qué hacer</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><span class="dot green"></span><strong>Excelente</strong></td><td>0–20</td><td>Ideal para exteriores.</td></tr>
+                                <tr><td><span class="dot lime"></span><strong>Buena</strong></td><td>21–40</td><td>Sin riesgos relevantes.</td></tr>
+                                <tr><td><span class="dot yellow"></span><strong>Moderada</strong></td><td>41–60</td><td>Personas muy sensibles pueden notar molestias.</td></tr>
+                                <tr><td><span class="dot orange"></span><strong>Mala</strong></td><td>61–80</td><td>Posibles molestias respiratorias. Reduce el ejercicio intenso afuera.</td></tr>
+                                <tr><td><span class="dot rose"></span><strong>Muy mala</strong></td><td>81–100</td><td>Limita el tiempo al aire libre.</td></tr>
+                                <tr><td><span class="dot purple"></span><strong>Extremadamente mala</strong></td><td>más de 100</td><td>Permanece en interiores.</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </article>
 
-                <!-- VIENTO Y VELOCIDAD -->
                 <article class="card">
-                    <h3>🌬️ Viento y Velocidad</h3>
-                    <p class="desc">Indica la intensidad de las ráfagas.</p>
+                    <h3>🌬️ Viento</h3>
+                    <p class="desc">Velocidad en km/h. En la pantalla de detalles verás también una flecha con la
+                        dirección.</p>
                     <ul class="ranges">
                         <li><strong>0–10 km/h:</strong> Calmado</li>
                         <li><strong>10–20 km/h:</strong> Brisa ligera</li>
@@ -144,98 +424,640 @@
                         <li><strong>40–60 km/h:</strong> Fuerte</li>
                         <li><strong>60+ km/h:</strong> Peligroso</li>
                     </ul>
-                    <div class="callout danger">
-                        🚨 <strong>Peligro (&ge; 60 km/h):</strong> Puede provocar caída de ramas, desprendimiento de
-                        láminas/objetos y dificultar el control de vehículos en carretera.
-                    </div>
+                    <div class="callout danger">🚨 <strong>Peligro (≥ 60 km/h):</strong> puede tirar ramas, arrancar
+                        láminas u objetos y dificultar manejar en carretera.</div>
                 </article>
 
-                <!-- DIRECCIÓN DEL VIENTO (8 DIRECCIONES) -->
                 <article class="card">
-                    <h3>🧭 Dirección del Viento (Flechas)</h3>
-                    <p class="desc">La flecha apunta hacia la dirección donde se desplaza el aire:</p>
+                    <h3>🧭 Dirección del viento (flechas)</h3>
+                    <p class="desc">La flecha apunta hacia donde se desplaza el aire:</p>
                     <ul class="ranges">
-                        <li><strong>⬆️ Apunta arriba (N):</strong> Hacia el Norte (Viento del Sur)</li>
-                        <li><strong>↗️ Apunta arriba-derecha (NE):</strong> Hacia el Noreste</li>
-                        <li><strong>➡️ Apunta a la derecha (E):</strong> Hacia el Este (Viento del Oeste)</li>
-                        <li><strong>↘️ Apunta abajo-derecha (SE):</strong> Hacia el Sureste</li>
-                        <li><strong>⬇️ Apunta abajo (S):</strong> Hacia el Sur (Viento del Norte)</li>
-                        <li><strong>↙️ Apunta abajo-izquierda (SO):</strong> Hacia el Suroeste</li>
-                        <li><strong>⬅️ Apunta a la izquierda (O):</strong> Hacia el Oeste (Viento del Este)</li>
-                        <li><strong>↖️ Apunta arriba-izquierda (NO):</strong> Hacia el Noroeste</li>
+                        <li><strong>⬆️ Arriba (N):</strong> hacia el Norte (viento del Sur)</li>
+                        <li><strong>↗️ Arriba-derecha (NE):</strong> hacia el Noreste</li>
+                        <li><strong>➡️ Derecha (E):</strong> hacia el Este (viento del Oeste)</li>
+                        <li><strong>↘️ Abajo-derecha (SE):</strong> hacia el Sureste</li>
+                        <li><strong>⬇️ Abajo (S):</strong> hacia el Sur (viento del Norte)</li>
+                        <li><strong>↙️ Abajo-izquierda (SO):</strong> hacia el Suroeste</li>
+                        <li><strong>⬅️ Izquierda (O):</strong> hacia el Oeste (viento del Este)</li>
+                        <li><strong>↖️ Arriba-izquierda (NO):</strong> hacia el Noroeste</li>
                     </ul>
-                    <div class="callout info">
-                        💡 Identifica si el viento trae aire frío del Norte, humedad cálida del mar o sequedad.
-                    </div>
+                    <div class="callout info">💡 Te ayuda a saber si llega aire frío del norte, humedad cálida del mar o
+                        aire seco.</div>
                 </article>
 
-                <!-- SENSACIÓN TÉRMICA -->
                 <article class="card">
-                    <h3>🌡️ Sensación Térmica</h3>
-                    <p class="desc">Temperatura percibida. Modificada por humedad, viento y radiación solar.</p>
+                    <h3>⏲️ Presión</h3>
+                    <p class="desc">Se mide en hectopascales (hPa). El valor depende de la altura de tu ciudad: a mayor
+                        altura, menor presión. Por eso importa más <strong>la tendencia</strong> que el número.</p>
                     <ul class="bullet-list">
-                        <li><strong>Mayor que la real:</strong> Alta humedad / Calor.</li>
-                        <li><strong>Menor que la real:</strong> Viento / Frío.</li>
+                        <li><strong>Baja durante varias horas:</strong> suele venir lluvia, viento o tiempo inestable.</li>
+                        <li><strong>Sube:</strong> el tiempo tiende a mejorar y estabilizarse.</li>
                     </ul>
-                    <div class="callout danger">
-                        🥵 Si la sensación es 3–5°C mayor a la real, sentirás fatiga mucho más rápido.
-                    </div>
                 </article>
 
-                <!-- CALIDAD DEL AIRE -->
                 <article class="card">
-                    <h3>😷 Calidad del Aire</h3>
-                    <p class="desc">Nivel de contaminación del ambiente.</p>
+                    <h3>🔭 Visibilidad</h3>
+                    <p class="desc">Hasta dónde se ve con claridad, en kilómetros.</p>
                     <ul class="ranges">
-                        <li><strong>Excelente / Buena:</strong> Sin riesgo. Ideal para exteriores.</li>
-                        <li><strong>Moderada:</strong> Molestias leves en personas muy sensibles.</li>
-                        <li><strong>Mala:</strong> Reducir ejercicio intenso al aire libre.</li>
-                        <li><strong>Muy mala / Extremada:</strong> Permanecer en interiores.</li>
+                        <li><strong>10 km o más:</strong> Excelente</li>
+                        <li><strong>5–10 km:</strong> Buena</li>
+                        <li><strong>1–5 km:</strong> Reducida (precaución al manejar)</li>
+                        <li><strong>Menos de 1 km:</strong> Muy baja (niebla densa)</li>
                     </ul>
                 </article>
 
+                <article class="card">
+                    <h3>☁️ Nubosidad y descripción del cielo</h3>
+                    <p class="desc">La nubosidad es el porcentaje del cielo cubierto de nubes. La frase que ves junto a
+                        la temperatura resume el cielo, de más despejado a más cubierto:</p>
+                    <ul class="ranges">
+                        <li><strong>Despejado</strong> (de noche: “Noche despejada”)</li>
+                        <li><strong>Mayormente soleado</strong> (de noche: “Mayormente despejado”)</li>
+                        <li><strong>Nubes y claros</strong></li>
+                        <li><strong>Parcialmente nublado</strong></li>
+                        <li><strong>Mayormente nublado</strong></li>
+                        <li><strong>Cubierto</strong></li>
+                    </ul>
+                </article>
+            </div>
+
+            <h3 class="sub">El resto de los datos</h3>
+            <div class="grid-cards-3col">
+                <article class="card">
+                    <h3>🌄 Amanecer y atardecer</h3>
+                    <p>Hora local en que sale y se oculta el sol. Entre ambos tienes luz natural; el atardecer es un buen
+                        momento para caminar.</p>
+                </article>
+                <article class="card">
+                    <h3>🌙 Fase lunar</h3>
+                    <p>Luna nueva, creciente, cuarto creciente, gibosa creciente, luna llena, gibosa menguante, cuarto
+                        menguante y menguante.</p>
+                </article>
+                <article class="card">
+                    <h3>📅 Número de semana</h3>
+                    <p>Indica en qué semana del año estás. Sirve para planear calendarios laborales o escolares.</p>
+                </article>
             </div>
         </section>
 
-        <!-- APLICACIÓN EN LA VIDA DIARIA -->
-        <section id="vida-diaria" class="manual-section">
-            <h2>4. Cómo Usar el Clima en tu Vida Diaria</h2>
+        <!-- ============ 6. CÓMO PREPARARTE ============ -->
+        <section id="prepararte" class="manual-section">
+            <h2>Cómo prepararte según el clima</h2>
+            <p class="section-intro">Elige la situación que ves en AtmoDesk. Cada una te dice qué señales buscar, qué
+                hacer y qué evitar. Toca para abrirla.</p>
+
+            <div class="accordion">
+
+                <details class="scenario s-warn" open>
+                    <summary>
+                        <span class="sum-icon">🥵</span>
+                        <span class="sum-text"><strong>Calor y bochorno</strong><span>Sensación térmica alta · punto de rocío mayor a 20°C</span></span>
+                    </summary>
+                    <div class="scenario-body">
+                        <div>
+                            <h4>Qué verás en AtmoDesk</h4>
+                            <ul>
+                                <li>La sensación térmica es varios grados mayor que la temperatura.</li>
+                                <li>Punto de rocío de 20°C o más, humedad alta, índice UV de 6 o más.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4>Qué hacer</h4>
+                            <ul>
+                                <li>Toma agua con frecuencia, aunque no tengas sed.</li>
+                                <li>Usa ropa clara, ligera y transpirable; gorra y lentes de sol.</li>
+                                <li>Ejercítate temprano en la mañana o al atardecer.</li>
+                                <li>Ventila la casa en la mañana o en la noche; usa ventilador o aire acondicionado.</li>
+                            </ul>
+                        </div>
+                        <div class="col-avoid">
+                            <h4>Evita</h4>
+                            <ul>
+                                <li>El sol directo entre las 10:00 y las 16:00.</li>
+                                <li>Dejar niños, adultos mayores o mascotas dentro de un auto cerrado, ni un minuto.</li>
+                                <li>Ejercicio intenso con punto de rocío alto.</li>
+                            </ul>
+                        </div>
+                        <div class="wide callout danger">🚨 Mareo, náuseas, confusión o piel muy caliente y seca pueden
+                            ser golpe de calor. Llévalo a la sombra, enfría el cuerpo y llama al <strong>911</strong>.
+                        </div>
+                    </div>
+                </details>
+
+                <details class="scenario s-info">
+                    <summary>
+                        <span class="sum-icon">🥶</span>
+                        <span class="sum-text"><strong>Frío</strong><span>Sensación térmica baja · viento · madrugada o frente frío</span></span>
+                    </summary>
+                    <div class="scenario-body">
+                        <div>
+                            <h4>Qué verás en AtmoDesk</h4>
+                            <ul>
+                                <li>La sensación térmica es menor que la temperatura, sobre todo con viento.</li>
+                                <li>Mínima del día baja; en otoño e invierno, cielo cubierto y viento del norte.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4>Qué hacer</h4>
+                            <ul>
+                                <li>Vístete en capas: una interior, otra que abrigue y una exterior que corte el viento.</li>
+                                <li>Protege cabeza, cuello y manos.</li>
+                                <li>Revisa a adultos mayores, niños y personas que viven solas.</li>
+                            </ul>
+                        </div>
+                        <div class="col-avoid">
+                            <h4>Evita</h4>
+                            <ul>
+                                <li>Usar braseros, parrillas o estufas de combustión dentro de un cuarto cerrado: el
+                                    monóxido de carbono no tiene olor y es muy peligroso.</li>
+                                <li>Salir con ropa mojada.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="scenario s-info">
+                    <summary>
+                        <span class="sum-icon">🌧️</span>
+                        <span class="sum-text"><strong>Lluvia</strong><span>Animación de lluvia · probabilidad de 60% o más</span></span>
+                    </summary>
+                    <div class="scenario-body">
+                        <div>
+                            <h4>Qué verás en AtmoDesk</h4>
+                            <ul>
+                                <li>Fondo de lluvia y gotas en pantalla. Más gotas e inclinación si es fuerte.</li>
+                                <li>Frases como “Llovizna ligera”, “Lluvia moderada”, “Lluvia fuerte”.</li>
+                                <li>En la pantalla de Detalles, pestaña <strong>Precipitación</strong>: ahí ves a qué hora
+                                    será más probable.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4>Qué llevar y hacer</h4>
+                            <ul>
+                                <li>Paraguas o impermeable y calzado que no resbale.</li>
+                                <li>Si manejas: baja la velocidad, enciende luces y aumenta la distancia con el auto de
+                                    adelante.</li>
+                                <li>Elige la hora con menor probabilidad si puedes moverte.</li>
+                            </ul>
+                        </div>
+                        <div class="col-avoid">
+                            <h4>Evita</h4>
+                            <ul>
+                                <li>Cruzar calles o vados inundados: poca agua en movimiento puede arrastrarte a ti o a
+                                    tu auto.</li>
+                                <li>Estacionar en zonas bajas o cerca de arroyos.</li>
+                                <li>Ropa clara y tenis delicados con lluvia ≥ 70%.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="scenario s-danger">
+                    <summary>
+                        <span class="sum-icon">⛈️</span>
+                        <span class="sum-text"><strong>Tormenta eléctrica y rayos</strong><span>Relámpagos en pantalla · “Tormenta eléctrica”</span></span>
+                    </summary>
+                    <div class="scenario-body">
+                        <div>
+                            <h4>Qué verás en AtmoDesk</h4>
+                            <ul>
+                                <li>Fondo de tormenta con lluvia y destellos o rayos.</li>
+                                <li>Descripción “Tormenta eléctrica” o “Tormenta con granizo”.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4>Qué hacer</h4>
+                            <ul>
+                                <li>Si oyes un trueno, entra a un edificio sólido o a un auto cerrado.</li>
+                                <li>Quédate adentro hasta 30 minutos después del último trueno.</li>
+                                <li>Aléjate de ventanas. Si puedes, desconecta aparatos delicados.</li>
+                            </ul>
+                        </div>
+                        <div class="col-avoid">
+                            <h4>Evita</h4>
+                            <ul>
+                                <li>Campo abierto, árboles aislados, cerros, albercas, mar o ríos.</li>
+                                <li>Refugiarte en cobertizos, toldos, tiendas de campaña o terrazas abiertas: no te
+                                    protegen del rayo.</li>
+                                <li>Salir cuando la lluvia baja: lo peligroso es el trueno, no la lluvia.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="scenario s-danger">
+                    <summary>
+                        <span class="sum-icon">🧊</span>
+                        <span class="sum-text"><strong>Granizo</strong><span>Perdigones de hielo en pantalla · tormenta con granizo</span></span>
+                    </summary>
+                    <div class="scenario-body">
+                        <div>
+                            <h4>Qué verás en AtmoDesk</h4>
+                            <ul>
+                                <li>Fondo de granizo y bolitas de hielo mezcladas con la lluvia.</li>
+                                <li>Descripción “Tormenta con granizo ligero” o “fuerte”.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4>Qué hacer</h4>
+                            <ul>
+                                <li>Resguarda el auto en cochera o bajo techo firme antes de que empiece.</li>
+                                <li>Entra a un lugar cerrado y aléjate de ventanas y tragaluces.</li>
+                                <li>Protege plantas y objetos del patio.</li>
+                            </ul>
+                        </div>
+                        <div class="col-avoid">
+                            <h4>Evita</h4>
+                            <ul>
+                                <li>Salir a recoger objetos mientras cae.</li>
+                                <li>Manejar: el granizo reduce la visibilidad y el parabrisas puede romperse.</li>
+                                <li>Todo lo anterior de tormenta eléctrica, porque casi siempre vienen juntos.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="scenario s-info">
+                    <summary>
+                        <span class="sum-icon">❄️</span>
+                        <span class="sum-text"><strong>Nieve y hielo</strong><span>Copos en pantalla · “Nevada” o “lluvia gélida”</span></span>
+                    </summary>
+                    <div class="scenario-body">
+                        <div>
+                            <h4>Qué verás en AtmoDesk</h4>
+                            <ul>
+                                <li>Fondo blanco o azulado y copos que flotan.</li>
+                                <li>Temperaturas cercanas a 0°C o menores.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4>Qué hacer</h4>
+                            <ul>
+                                <li>Capas de ropa, abrigo impermeable, guantes, gorro y calzado antiderrapante.</li>
+                                <li>Si manejas: velocidad baja, distancia larga y frenado suave.</li>
+                                <li>Lleva cobija, agua y cargador si sales de viaje.</li>
+                            </ul>
+                        </div>
+                        <div class="col-avoid">
+                            <h4>Evita</h4>
+                            <ul>
+                                <li>Caminar sobre hielo transparente en banquetas y escalones.</li>
+                                <li>Quedarte afuera con ropa mojada: aumenta el riesgo de hipotermia.</li>
+                            </ul>
+                        </div>
+                        <div class="wide callout info">💡 La “lluvia gélida” y la “llovizna gélida” caen líquidas pero
+                            se congelan al tocar el suelo: forman una capa de hielo muy resbalosa.</div>
+                    </div>
+                </details>
+
+                <details class="scenario s-warn">
+                    <summary>
+                        <span class="sum-icon">🌫️</span>
+                        <span class="sum-text"><strong>Niebla</strong><span>Bruma en pantalla · visibilidad menor a 5 km</span></span>
+                    </summary>
+                    <div class="scenario-body">
+                        <div>
+                            <h4>Qué verás en AtmoDesk</h4>
+                            <ul>
+                                <li>Fondo de niebla con bruma que avanza lento.</li>
+                                <li>Visibilidad baja y humedad alta.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4>Qué hacer</h4>
+                            <ul>
+                                <li>Maneja con luces bajas o de niebla y a menor velocidad.</li>
+                                <li>Aumenta la distancia con el vehículo de adelante.</li>
+                                <li>Si eres peatón o ciclista, usa ropa clara o reflejante.</li>
+                            </ul>
+                        </div>
+                        <div class="col-avoid">
+                            <h4>Evita</h4>
+                            <ul>
+                                <li>Las luces altas: reflejan en la niebla y te dejan ver menos.</li>
+                                <li>Rebasar con visibilidad menor a 1 km.</li>
+                                <li>Detenerte en el acotamiento sin necesidad.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="scenario s-warn">
+                    <summary>
+                        <span class="sum-icon">💨</span>
+                        <span class="sum-text"><strong>Viento fuerte</strong><span>Viento de 40 km/h o más</span></span>
+                    </summary>
+                    <div class="scenario-body">
+                        <div>
+                            <h4>Qué verás en AtmoDesk</h4>
+                            <ul>
+                                <li>Viento de 40 km/h o más en Detalles, o picos altos en la pestaña
+                                    <strong>Viento</strong>.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4>Qué hacer</h4>
+                            <ul>
+                                <li>Asegura macetas, toldos, sillas y todo lo que pueda volar.</li>
+                                <li>Cierra puertas y ventanas.</li>
+                                <li>Si manejas, sujeta bien el volante, sobre todo en puentes y tramos abiertos.</li>
+                            </ul>
+                        </div>
+                        <div class="col-avoid">
+                            <h4>Evita</h4>
+                            <ul>
+                                <li>Caminar junto a árboles grandes, anuncios, bardas o andamios.</li>
+                                <li>Quemas de basura o maleza: el viento esparce el fuego.</li>
+                                <li>Motocicleta y bicicleta con rachas de 60 km/h o más.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="scenario s-warn">
+                    <summary>
+                        <span class="sum-icon">🧴</span>
+                        <span class="sum-text"><strong>Índice UV alto</strong><span>UV de 6 o más</span></span>
+                    </summary>
+                    <div class="scenario-body">
+                        <div>
+                            <h4>Qué verás en AtmoDesk</h4>
+                            <ul>
+                                <li>Índice UV de 6 o más en Detalles del clima, aunque haga frío o esté nublado.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4>Qué hacer</h4>
+                            <ul>
+                                <li>Bloqueador de amplio espectro, repetido cada 2 horas y después de sudar o mojarte.</li>
+                                <li>Gorra, lentes de sol y ropa de manga larga ligera.</li>
+                                <li>Busca sombra en las horas centrales.</li>
+                            </ul>
+                        </div>
+                        <div class="col-avoid">
+                            <h4>Evita</h4>
+                            <ul>
+                                <li>Pensar que las nubes te protegen: dejan pasar gran parte de la radiación.</li>
+                                <li>Sol directo prolongado con UV de 8 o más.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="scenario s-warn">
+                    <summary>
+                        <span class="sum-icon">😷</span>
+                        <span class="sum-text"><strong>Mala calidad del aire</strong><span>Nivel “Mala” o peor</span></span>
+                    </summary>
+                    <div class="scenario-body">
+                        <div>
+                            <h4>Qué verás en AtmoDesk</h4>
+                            <ul>
+                                <li>La tarjeta de aire en “Mala”, “Muy mala” o “Extremadamente mala”, con su consejo.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4>Qué hacer</h4>
+                            <ul>
+                                <li>Entrena en interiores o reduce la intensidad.</li>
+                                <li>Si tienes asma, alergias o problemas del corazón, ten a la mano tu medicamento.</li>
+                                <li>Si debes salir con aire muy malo, un cubrebocas bien ajustado tipo N95 ayuda con las
+                                    partículas.</li>
+                            </ul>
+                        </div>
+                        <div class="col-avoid">
+                            <h4>Evita</h4>
+                            <ul>
+                                <li>Correr o hacer ejercicio fuerte al aire libre.</li>
+                                <li>Dejar a niños y adultos mayores jugando afuera por mucho tiempo.</li>
+                                <li>Abrir ventanas en las horas de peor aire.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="scenario s-danger">
+                    <summary>
+                        <span class="sum-icon">🌀</span>
+                        <span class="sum-text"><strong>Huracanes y tormentas tropicales</strong><span>Si vives o viajas por la costa</span></span>
+                    </summary>
+                    <div class="scenario-body">
+                        <div>
+                            <h4>Qué debes saber</h4>
+                            <ul>
+                                <li>La temporada de ciclones va del <strong>15 de mayo al 30 de noviembre</strong> en el
+                                    Pacífico y del <strong>1 de junio al 30 de noviembre</strong> en el Atlántico, el
+                                    Golfo de México y el Caribe.</li>
+                                <li>AtmoDesk <strong>no emite avisos de ciclón</strong>: usa el pronóstico de lluvia y
+                                    viento solo como apoyo.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4>Qué hacer</h4>
+                            <ul>
+                                <li>Sigue los avisos del Servicio Meteorológico Nacional y de Protección Civil.</li>
+                                <li>Ten lista una mochila con documentos, medicinas, agua, linterna, radio y cargador.</li>
+                                <li>Conoce la ruta y el albergue más cercano antes de que haga falta.</li>
+                            </ul>
+                        </div>
+                        <div class="col-avoid">
+                            <h4>Evita</h4>
+                            <ul>
+                                <li>Acercarte al mar para “ver” el fenómeno.</li>
+                                <li>Ignorar una orden de evacuación.</li>
+                                <li>Confiar en rumores: verifica en fuentes oficiales.</li>
+                            </ul>
+                        </div>
+                        <div class="wide callout danger">🚨 En una emergencia llama al <strong>911</strong>.</div>
+                    </div>
+                </details>
+            </div>
+
+            <h3 class="sub">Cómo usar el clima en tu día a día</h3>
             <div class="grid-cards-2col">
                 <article class="card">
-                    <h3>👕 Cómo Vestirte</h3>
+                    <h3>👕 Cómo vestirte</h3>
                     <ul class="bullet-list">
-                        <li><strong>Rocío alto:</strong> Ropa ligera y transpirable.</li>
-                        <li><strong>Viento fuerte:</strong> Chamarra o rompevientos ligero.</li>
-                        <li><strong>UV alto:</strong> Gorra, gafas de sol y bloqueador.</li>
+                        <li><strong>Rocío alto:</strong> ropa ligera y transpirable.</li>
+                        <li><strong>Viento fuerte:</strong> chamarra o rompevientos ligero.</li>
+                        <li><strong>UV alto:</strong> gorra, gafas de sol y bloqueador.</li>
+                        <li><strong>Mañana fría, tarde cálida:</strong> mira las máximas y mínimas, y viste en capas.</li>
                     </ul>
                 </article>
-
                 <article class="card">
                     <h3>🏃 Ejercicio</h3>
                     <ul class="bullet-list">
-                        <li><strong>Mañana:</strong> Mejor horario (menor UV y radiación).</li>
-                        <li><strong>Rocío alto:</strong> Provoca fatiga prematura.</li>
-                        <li><strong>Mala calidad de aire:</strong> Entrenar en interiores.</li>
+                        <li><strong>Mañana o atardecer:</strong> mejor horario (menor UV y calor).</li>
+                        <li><strong>Rocío alto:</strong> provoca fatiga prematura.</li>
+                        <li><strong>Mala calidad de aire:</strong> entrena en interiores.</li>
                     </ul>
                 </article>
-
                 <article class="card">
-                    <h3>🌳 Actividades al Aire Libre</h3>
+                    <h3>🌳 Actividades al aire libre</h3>
                     <ul class="bullet-list">
-                        <li><strong>Viento moderado:</strong> Clima agradable.</li>
-                        <li><strong>Atardecer:</strong> Momento ideal para caminatas.</li>
-                        <li><strong>Lluvia &gt; 50%:</strong> Evaluar cancelación de eventos.</li>
+                        <li><strong>Viento moderado:</strong> clima agradable.</li>
+                        <li><strong>Atardecer:</strong> momento ideal para caminatas.</li>
+                        <li><strong>Lluvia mayor a 50%:</strong> evalúa cancelar o mover el evento.</li>
+                        <li><strong>Eventos grandes:</strong> revisa la pestaña de Precipitación hora por hora.</li>
                     </ul>
                 </article>
-
                 <article class="card">
-                    <h3>🏠 En Casa</h3>
+                    <h3>🏠 En casa</h3>
                     <ul class="bullet-list">
-                        <li><strong>Humedad alta constante:</strong> Riesgo de moho.</li>
-                        <li><strong>Mucho calor:</strong> Ventilar en la mañana/noche.</li>
-                        <li><strong>Rocío alto:</strong> Encender ventilador o aire acondicionado.</li>
+                        <li><strong>Humedad alta constante:</strong> riesgo de moho.</li>
+                        <li><strong>Mucho calor:</strong> ventila en la mañana o en la noche.</li>
+                        <li><strong>Rocío alto:</strong> enciende ventilador o aire acondicionado.</li>
+                        <li><strong>Antes de una tormenta:</strong> guarda lo que esté en el patio.</li>
                     </ul>
                 </article>
+            </div>
+        </section>
+
+        <!-- ============ 7. PREGUNTAS FRECUENTES ============ -->
+        <section id="preguntas" class="manual-section">
+            <h2>Preguntas frecuentes y problemas comunes</h2>
+            <div class="accordion">
+
+                <details class="faq-item">
+                    <summary>El pronóstico decía lluvia y no llovió (o al revés)</summary>
+                    <div class="faq-body">
+                        <p>Un pronóstico es una probabilidad, no una promesa. Un 40% significa que hay opciones reales de
+                            que llueva en la zona, no que vaya a llover en tu casa. Las tormentas de verano pueden caer
+                            en una colonia y no en la de al lado.</p>
+                        <p>Para decidir, mira la pestaña <strong>Precipitación</strong> de Detalles: te muestra las
+                            horas más probables.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>¿Por qué no sale la animación de lluvia aunque el porcentaje es alto?</summary>
+                    <div class="faq-body">
+                        <ul>
+                            <li>La animación solo aparece cuando <strong>las dos fuentes de datos</strong> confirman
+                                precipitación ahora.</li>
+                            <li>Una llovizna muy débil puede no alcanzar ese umbral.</li>
+                            <li>Las animaciones y el fondo con foto solo funcionan con el tema
+                                <strong>Transparente</strong>.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Oigo la voz pero no el timbre “ding-dong”</summary>
+                    <div class="faq-body">
+                        <p>Es una protección del navegador: no deja reproducir sonidos por sí solo hasta que tocas la
+                            página.</p>
+                        <ul>
+                            <li>Después de abrir o recargar AtmoDesk, <strong>toca la pantalla una vez</strong>.</li>
+                            <li>En Chrome: candado junto a la dirección → Configuración del sitio → Sonido →
+                                <strong>Permitir</strong>.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>La pantalla se ve blanca o sin fondo</summary>
+                    <div class="faq-body">
+                        <ul>
+                            <li>Espera unos segundos: las fotos de fondo son pesadas y se cargan en el momento.</li>
+                            <li>Recarga la página con <kbd>Ctrl</kbd> + <kbd>F5</kbd>.</li>
+                            <li>Cambia de tema y vuelve a <strong>Transparente</strong>.</li>
+                            <li>Revisa tu conexión a internet.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Veo “--” en lugar de un dato</summary>
+                    <div class="faq-body">
+                        <p>Significa que el servicio no entregó ese dato en la última actualización. Espera al siguiente
+                            cuarto de hora o recarga la página. Si pasa con todos los datos, revisa tu internet.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>La calidad del aire dice “No disponible”</summary>
+                    <div class="faq-body">
+                        <p>El servicio de calidad del aire no respondió. No afecta al resto: el clima, el pronóstico y
+                            el calendario siguen funcionando. Se intentará de nuevo en la siguiente actualización.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>La temperatura no coincide con otra aplicación</summary>
+                    <div class="faq-body">
+                        <p>Cada aplicación usa modelos y estaciones distintas, y no todas se actualizan a la misma
+                            hora. Diferencias de uno o dos grados son normales. Revisa la hora de
+                            <strong>última actualización</strong> para comparar en el mismo momento.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>No veo festivos ni santoral en el calendario</summary>
+                    <div class="faq-body">
+                        <p>Solo se muestran cuando la ciudad elegida está en México. Si estás viendo una ciudad de otro
+                            país, el calendario aparece sin ellos a propósito.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Mi ciudad no aparece en la lista</summary>
+                    <div class="faq-body">
+                        <p>Escríbela en <strong>Buscar ciudad…</strong>. Prueba con el nombre completo y, si hay varias
+                            con el mismo nombre, fíjate en el estado y el país que aparece junto a cada resultado.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>¿Estos datos son oficiales?</summary>
+                    <div class="faq-body">
+                        <p>No. Son pronósticos de modelos de computadora de Open-Meteo y WeatherAPI.com. Son muy útiles
+                            para el día a día, pero no sustituyen a las alertas oficiales. Ante lluvias intensas,
+                            ciclones, calor extremo o frío extremo, consulta al Servicio Meteorológico Nacional y a
+                            Protección Civil de tu estado o municipio.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- ============ 8. GLOSARIO ============ -->
+        <section id="glosario" class="manual-section">
+            <h2>Glosario rápido</h2>
+            <dl class="glossary">
+                <div><dt>Precipitación</dt><dd>Agua que cae del cielo: lluvia, llovizna, granizo o nieve.</dd></div>
+                <div><dt>Llovizna</dt><dd>Lluvia fina y ligera, de gotas muy pequeñas.</dd></div>
+                <div><dt>Chubasco</dt><dd>Lluvia fuerte que empieza y termina de repente.</dd></div>
+                <div><dt>Lluvia gélida</dt><dd>Lluvia que se congela al tocar el suelo y forma una capa de hielo.</dd></div>
+                <div><dt>Granizo</dt><dd>Bolitas de hielo que caen durante algunas tormentas.</dd></div>
+                <div><dt>Ráfaga</dt><dd>Aumento corto y repentino de la velocidad del viento.</dd></div>
+                <div><dt>Sensación térmica</dt><dd>La temperatura que tu cuerpo percibe, por humedad, viento y sol.</dd></div>
+                <div><dt>Punto de rocío</dt><dd>Temperatura a la que el aire se satura de vapor; marca el bochorno.</dd></div>
+                <div><dt>hPa (hectopascal)</dt><dd>Unidad con la que se mide la presión del aire.</dd></div>
+                <div><dt>Índice UV</dt><dd>Escala de la intensidad de la radiación solar que daña la piel.</dd></div>
+                <div><dt>AQI (índice de calidad del aire)</dt><dd>Escala que resume qué tan contaminado está el aire.</dd></div>
+                <div><dt>Frente frío</dt><dd>Masa de aire frío que avanza y baja la temperatura, con viento y a veces lluvia.</dd></div>
+                <div><dt>Onda de calor</dt><dd>Varios días seguidos con temperaturas mucho más altas de lo normal.</dd></div>
+                <div><dt>Ciclón tropical</dt><dd>Sistema de tormentas que gira sobre el mar; puede ser depresión, tormenta o huracán.</dd></div>
+                <div><dt>Visibilidad</dt><dd>Distancia máxima a la que se distinguen los objetos con claridad.</dd></div>
+                <div><dt>Nubosidad</dt><dd>Porcentaje del cielo cubierto por nubes.</dd></div>
+            </dl>
+        </section>
+
+        <!-- ============ FUENTES ============ -->
+        <section class="manual-section sources">
+            <h2>Fuentes y límites</h2>
+            <div class="card">
+                <p>Los datos del clima de AtmoDesk vienen de Open-Meteo y WeatherAPI.com. Las recomendaciones de esta guía
+                    se basan en referencias públicas:</p>
+                <ul>
+                    <li>Seguridad ante rayos: NOAA / Servicio Meteorológico de EE. UU. («Cuando truene, entra a un
+                        lugar cerrado y espera 30 minutos tras el último trueno»).</li>
+                    <li>Escala del índice UV: Organización Mundial de la Salud.</li>
+                    <li>Escala de calidad del aire: Agencia Europea de Medio Ambiente.</li>
+                    <li>Temporada de ciclones: Servicio Meteorológico Nacional (Conagua).</li>
+                </ul>
+                <div class="callout warning">Esta guía es orientativa y no sustituye a las autoridades. En una
+                    emergencia, llama al <strong>911</strong>.</div>
             </div>
         </section>
 
