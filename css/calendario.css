@@ -197,6 +197,32 @@ html {
     line-height: 1.1;
 }
 
+/* Feriados y fechas tradicionales */
+.day-event {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    margin-top: 4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.day-event::before {
+    content: "";
+    flex: 0 0 7px;
+    height: 7px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.day-event.ev-official { color: #ff453a; }
+.day-event.ev-traditional { color: #ff9f0a; }
+
+.day-event + .santoral-text { margin-top: 3px; }
+.day-number + .santoral-text { margin-top: 4px; }
+
 .is-sunday {
     color: var(--sunday-color) !important;
 }
@@ -347,6 +373,22 @@ html {
     .santoral-text {
         -webkit-line-clamp: 1;
         font-size: 0.55rem;
+    }
+
+    .day-event {
+        font-size: 0;
+        gap: 0;
+        margin-top: 3px;
+    }
+
+    .day-event::before {
+        flex-basis: 6px;
+        height: 6px;
+        margin-top: 0;
+    }
+
+    .santoral-text {
+        display: none;
     }
 
     .modal-content {

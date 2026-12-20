@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 
-<head>
+<!--<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AtmoDesk | Pronóstico Extendido</title>
@@ -158,6 +158,164 @@
             }
         }
     </style>
+</head>-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pronóstico Extendido | Dashboard Clima</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7/css/flag-icons.min.css">
+
+    <link rel="stylesheet" href="./css/style.css">
+
+    <style>
+        /* OPTIMIZACIONES DE UI PARA DETALLES */
+        body {
+            overflow-y: overlay;
+            /* Scroll estético */
+            padding: 30px 5%;
+            min-height: 100vh;
+        }
+
+        .details-container {
+            width: 100%;
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* Header con Glassmorphism */
+        .header-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .btn-back {
+            background: var(--box-background);
+            color: var(--text-color-primary);
+            padding: 12px 25px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-back:hover {
+            transform: translateX(-5px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Grid de Pronóstico Semanal */
+        .weekly-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            width: 100%;
+        }
+
+        .forecast-day-item {
+            background: var(--box-background);
+            backdrop-filter: blur(15px);
+            padding: 25px 15px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .forecast-day-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--red-highlight);
+        }
+
+        .forecast-day-item.day-selected {
+            border-color: var(--red-highlight);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 2px var(--red-highlight) inset;
+        }
+
+        .day-label {
+            font-weight: 900;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            color: var(--text-color-secondary);
+        }
+
+        .day-icon {
+            font-size: 3rem;
+            margin: 20px 0;
+            display: block;
+        }
+
+        .day-temps .max {
+            font-size: 1.8rem;
+            font-weight: 900;
+            display: block;
+            color: var(--text-color-primary);
+        }
+
+        .day-temps .min {
+            font-size: 1.1rem;
+            color: var(--text-color-secondary);
+        }
+
+        .day-rain {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #4da3ff;
+            /* Azul para lluvia */
+            font-weight: 700;
+        }
+
+        /* Estados de Carga (Skeleton) */
+        .skeleton {
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        /* Media Queries para Tablets y Móviles */
+        @media (max-width: 768px) {
+            .header-details {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+
+            .location-info {
+                text-align: center !important;
+            }
+
+            .weekly-grid {
+                grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="./css/ios.css" />
 </head>
 
 <body class="theme-red-date">

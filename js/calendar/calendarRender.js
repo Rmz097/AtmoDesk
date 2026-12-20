@@ -3,6 +3,9 @@
 // ======================================
 
 import { monthNames } from "../core/dateUtils.js";
+import { getYearEvents, getSantoral } from "./holidays.js";
+
+const escapeHtml = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /**
  * "Hoy" según la ciudad seleccionada (zona horaria guardada por el
@@ -60,6 +63,7 @@ export function renderCalendar(month, year) {
   if (document.getElementById("month-display")) document.getElementById("month-display").innerText = monthNames[month];
   if (document.getElementById("year-display")) document.getElementById("year-display").innerText = year;
 
+  const events = getYearEvents(year);
   const firstDay = new Date(year, month, 1);
   const startingDay = firstDay.getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -73,7 +77,15 @@ export function renderCalendar(month, year) {
       if ((i === 0 && j >= startingDay) || (i > 0 && dateCounter <= daysInMonth)) {
         if (j === 0) cell.classList.add('is-sunday');
         if (dateCounter === today.getDate() && month === today.getMonth() && year === today.getFullYear()) cell.classList.add("is-today");
-        cell.innerHTML = `<span class="day-number">${dateCounter}</span>`;
+        const dayEvents = events[`${month}-${dateCounter}`] || [];
+        const main = dayEvents[0];
+        const santo = getSantoral(month, dateCounter);
+        if (main) cell.classList.add(main.type === "official" ? "has-official" : "has-traditional");
+        cell.title = [...dayEvents.map(e => e.name), santo].filter(Boolean).join(" · ");
+        cell.innerHTML =
+          `<span class="day-number">${dateCounter}</span>` +
+          (main ? `<span class="day-event ev-${main.type}">${escapeHtml(main.name)}</span>` : "") +
+          (santo ? `<span class="santoral-text">${escapeHtml(santo)}</span>` : "");
         dateCounter++;
         rowHasContent = true;
       }

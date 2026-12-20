@@ -1,0 +1,1247 @@
+/* ============================================================
+   ios.css — Capa visual estilo iOS (Liquid Glass + app del Clima)
+
+   Se carga DESPUÉS de style.css / calendario.css y solo cambia
+   la apariencia (colores, cristal, tipografía, radios). No toca
+   el JS ni los ids/clases que usa la lógica.
+
+   Para volver al diseño anterior: quita el <link> a este archivo
+   de index.html, detalles.html y calendario.html.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   0. Tokens
+   ------------------------------------------------------------ */
+:root {
+    --ios-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Roboto", system-ui, sans-serif;
+
+    --ios-blue: #0A84FF;
+    --ios-green: #30D158;
+    --ios-orange: #FF9F0A;
+    --ios-red: #FF453A;
+
+    /* texto */
+    --ios-label: #ffffff;
+    --ios-label2: rgba(255, 255, 255, 0.66);
+    --ios-label3: rgba(255, 255, 255, 0.40);
+    --ios-sep: rgba(255, 255, 255, 0.16);
+    --ios-tile: rgba(255, 255, 255, 0.10);
+
+    /* cristal */
+    --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.12) 100%);
+    --glass-blur: blur(28px) saturate(175%);
+    --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.10), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    --glass-shadow: 0 22px 44px -20px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.16);
+    --glass-spec: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 55%);
+    --clock-fill: linear-gradient(180deg, #ffffff 25%, rgba(255, 255, 255, 0.60) 100%);
+    --text-halo: 0 2px 28px rgba(0, 0, 0, 0.28);
+
+    --r-card: 30px;
+    --r-inner: 20px;
+}
+
+/* Oscuro: fondo propio (sin foto) para que el cristal tenga algo que desenfocar */
+body.theme-dark {
+    --background-color: #070a12;
+    background-color: #070a12;
+    background-image:
+        radial-gradient(60% 50% at 14% 8%, rgba(10, 132, 255, 0.38), transparent 62%),
+        radial-gradient(50% 45% at 92% 18%, rgba(94, 92, 230, 0.34), transparent 62%),
+        radial-gradient(60% 55% at 70% 100%, rgba(255, 69, 58, 0.18), transparent 62%),
+        linear-gradient(165deg, #0c1224, #05070d) !important;
+    background-attachment: fixed;
+}
+
+/* Claro */
+body.theme-light {
+    --ios-label: #1c1c1e;
+    --ios-label2: rgba(60, 60, 67, 0.68);
+    --ios-label3: rgba(60, 60, 67, 0.36);
+    --ios-sep: rgba(60, 60, 67, 0.16);
+    --ios-tile: rgba(255, 255, 255, 0.55);
+    --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.50) 60%, rgba(255, 255, 255, 0.62) 100%);
+    --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(120, 130, 160, 0.10);
+    --glass-shadow: 0 20px 40px -22px rgba(40, 58, 100, 0.40), 0 2px 8px rgba(40, 58, 100, 0.10);
+    --glass-spec: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 55%);
+    --clock-fill: linear-gradient(180deg, #1c1c1e 20%, rgba(28, 28, 30, 0.62) 100%);
+    --text-halo: none;
+    --text-color-primary: #1c1c1e;
+    --text-color-secondary: rgba(60, 60, 67, 0.68);
+    --red-highlight: #1c1c1e;
+    color: var(--ios-label);
+    background-color: #dde6f5;
+    background-image:
+        radial-gradient(55% 50% at 12% 6%, rgba(10, 132, 255, 0.30), transparent 62%),
+        radial-gradient(45% 45% at 94% 14%, rgba(191, 90, 242, 0.22), transparent 62%),
+        radial-gradient(55% 50% at 75% 100%, rgba(255, 159, 10, 0.24), transparent 62%),
+        linear-gradient(165deg, #eaf0fb, #cfdaee) !important;
+    background-attachment: fixed;
+}
+
+/* AMOLED: negro real, sin cristal ni brillos (cuida la pantalla) */
+body.theme-amoled-pro {
+    --ios-label: #c4c4c4;
+    --ios-label2: #7c7c7c;
+    --ios-label3: #4b4b4b;
+    --ios-sep: rgba(255, 255, 255, 0.07);
+    --ios-tile: rgba(255, 255, 255, 0.05);
+    --glass-bg: #000;
+    --glass-blur: none;
+    --glass-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --glass-shadow: none;
+    --glass-spec: none;
+    --clock-fill: linear-gradient(180deg, #bdbdbd, #bdbdbd);
+    --text-halo: none;
+    --ios-blue: #2f6fb8;
+    --ios-green: #2f8a4a;
+    --ios-red: #b0413a;
+    background-color: #000;
+}
+
+/* ------------------------------------------------------------
+   1. Base
+   ------------------------------------------------------------ */
+html body[class] {
+    font-family: var(--ios-font);
+    color: var(--ios-label);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.01em;
+}
+
+/* style.css fija Roboto en "*": se hereda en su lugar (los íconos de
+   Font Awesome conservan su propia fuente porque su clase es más específica) */
+*,
+*::before,
+*::after {
+    font-family: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--ios-blue);
+    outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------
+   2. Superficies de cristal (Liquid Glass)
+   ------------------------------------------------------------ */
+body[class] .weather-details-box,
+body[class] .date-box,
+body[class] .aqi-container,
+body[class] .mini-hourly,
+body[class] .hourly-container,
+body[class] .forecast-day-item,
+body[class] .dashboard-controls,
+body[class] .calendar-container,
+body[class] .modal-content,
+body[class] .btn-back,
+body[class] .mobile-corner {
+    isolation: isolate;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 0;
+    box-shadow: var(--glass-rim), var(--glass-shadow);
+    color: var(--ios-label);
+}
+
+/* Solo los elementos del flujo normal: el panel de controles (fixed) y las
+   esquinas del celular (absolute) conservan su posición original */
+body[class] .weather-details-box,
+body[class] .date-box,
+body[class] .aqi-container,
+body[class] .mini-hourly,
+body[class] .hourly-container,
+body[class] .forecast-day-item,
+body[class] .calendar-container,
+body[class] .modal-content,
+body[class] .btn-back {
+    position: relative;
+}
+
+/* Brillo especular en la esquina superior izquierda */
+body[class] .weather-details-box::before,
+body[class] .date-box::before,
+body[class] .aqi-container::before,
+body[class] .mini-hourly::before,
+body[class] .hourly-container::before,
+body[class] .forecast-day-item::before,
+body[class] .calendar-container::before,
+body[class] .modal-content::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--glass-spec);
+    pointer-events: none;
+    z-index: -1;
+}
+
+body[class] .weather-details-box,
+body[class] .date-box {
+    border-radius: var(--r-card);
+}
+
+/* Tarjetas "tocables": respuesta al presionar, como en iOS */
+.widget-link {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.widget-link .weather-details-box,
+.widget-link .date-box {
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.widget-link:active .weather-details-box,
+.widget-link:active .date-box {
+    transform: scale(0.985);
+}
+
+/* ------------------------------------------------------------
+   3. Hero del clima (sin tarjeta, directo sobre el fondo)
+   ------------------------------------------------------------ */
+body[class] .weather-summary-box {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    padding: 6px 8px 0;
+    min-height: 0;
+    justify-content: flex-start;
+    gap: 2px;
+    flex: 0 0 auto;
+}
+
+body[class] .update-time {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ios-label2);
+    margin-bottom: 4px;
+    min-height: 1.2em;
+}
+
+body[class] .weather-flex-container {
+    gap: 28px;
+    margin-top: 0;
+    align-items: stretch;
+}
+
+body[class] .temp-row {
+    gap: 18px;
+    margin-bottom: 6px;
+    align-items: center;
+}
+
+body[class] #current-temp {
+    font-size: clamp(5.2rem, 8.5vw, 8.2rem);
+    font-weight: 200;
+    letter-spacing: -0.05em;
+    line-height: 0.92;
+    color: var(--ios-label);
+    text-shadow: var(--text-halo);
+}
+
+body[class] .weather-icon {
+    font-size: 2.6rem;
+    margin-bottom: 2px;
+}
+
+body[class] #weather-description {
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--ios-label);
+    text-shadow: var(--text-halo);
+}
+
+body[class] .temp-min-max {
+    font-size: 1.02rem;
+    font-weight: 500;
+    color: var(--ios-label2);
+}
+
+/* Calidad del aire: tarjeta de cristal compacta */
+body[class] .aqi-container {
+    flex: 0 1 270px;
+    margin-left: auto;
+    height: auto;
+    align-self: center;
+    padding: 16px 20px 18px;
+    align-items: flex-start;
+    justify-content: center;
+    border-radius: 26px;
+}
+
+body[class] .aqi-header {
+    gap: 7px;
+    margin-bottom: 6px;
+}
+
+body[class] .aqi-icon {
+    font-size: 1rem;
+    color: var(--ios-label2);
+    opacity: 1;
+}
+
+body[class] .aqi-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ios-label2);
+}
+
+body[class] .aqi-value {
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    margin: 0 0 4px;
+    color: var(--ios-label);
+}
+
+body[class] .aqi-desc {
+    font-size: 0.84rem;
+    font-weight: 400;
+    line-height: 1.3;
+    opacity: 1;
+    color: var(--ios-label2);
+}
+
+/* ------------------------------------------------------------
+   4. Detalles del clima
+   ------------------------------------------------------------ */
+body[class] .weather-details-box {
+    padding: 22px 26px 12px;
+}
+
+body[class] .sensation-row {
+    border-bottom: 0;
+    padding-bottom: 0;
+    margin-bottom: 14px;
+    align-items: center;
+}
+
+body[class] .sensation-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ios-label2);
+}
+
+body[class] .sensation-temp-value {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ios-label2);
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+body[class] .sensation-temp-value .temp-value,
+body[class].theme-red-date .sensation-temp-value .temp-value {
+    font-size: 2.1rem;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    color: var(--ios-label);
+}
+
+body[class] .sun-times-container {
+    gap: 12px;
+    margin-bottom: 8px;
+    justify-content: stretch;
+}
+
+body[class] .sun-times {
+    flex: 1;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: var(--r-inner);
+    background: var(--ios-tile);
+    box-shadow: inset 0 0 0 1px var(--ios-sep);
+    color: var(--ios-label2);
+}
+
+body[class] .sun-icon {
+    font-size: 1.6rem;
+}
+
+body[class] .sun-value {
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--ios-label2);
+}
+
+body[class] .sun-value span {
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ios-label);
+}
+
+body[class] .details-grid {
+    gap: 0 30px;
+}
+
+body[class] .detail-row {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--ios-sep);
+}
+
+body[class] .detail-row:nth-last-child(-n + 2),
+body[class] .details-grid .detail-row:last-child {
+    border-bottom: 0;
+}
+
+body[class] .detail-icon {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    margin-right: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 1.05rem;
+    border-radius: 10px;
+    background: var(--ios-tile);
+}
+
+body[class] .detail-label {
+    font-size: 0.92rem;
+    font-weight: 400;
+    color: var(--ios-label2);
+    line-height: 1.15;
+}
+
+body[class] .detail-value {
+    width: auto;
+    min-width: 58px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ios-label);
+}
+
+/* ------------------------------------------------------------
+   5. Fecha (estilo widget Calendario de iOS)
+   ------------------------------------------------------------ */
+body[class] .date-box {
+    padding: 22px 24px 18px;
+}
+
+body[class] .date-box .location {
+    font-size: 0.95rem;
+    font-weight: 600;
+    opacity: 1;
+    margin-bottom: 14px;
+    color: var(--ios-label2);
+}
+
+body[class] .location-flag {
+    margin-left: 8px;
+    border-radius: 3px;
+    vertical-align: -1px;
+}
+
+body[class] #day-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--ios-red);
+    margin-bottom: 0;
+}
+
+body[class] #date-number {
+    font-weight: 200;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    color: var(--ios-label);
+}
+
+body[class] #month-year {
+    font-size: 1.15rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--ios-label2);
+    margin-top: 6px;
+    margin-bottom: 14px;
+}
+
+body[class] .date-box .calendar-info,
+body[class].theme-dark .date-box .calendar-info,
+body[class].theme-red-date .date-box .calendar-info {
+    border-top: 1px solid var(--ios-sep);
+    padding-top: 12px;
+    font-size: 0.95rem;
+}
+
+body[class] #week-info {
+    font-weight: 600;
+    color: var(--ios-label);
+}
+
+body[class] #moon-phase {
+    color: var(--ios-label2);
+}
+
+/* ------------------------------------------------------------
+   6. Reloj (estilo pantalla de bloqueo: sin tarjeta, ultra delgado)
+   ------------------------------------------------------------ */
+body[class] .time-box {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    gap: 22px;
+}
+
+body[class] #current-time {
+    font-weight: 200;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+body[class] #main-time {
+    font-weight: 200;
+    letter-spacing: -0.045em;
+    background: var(--clock-fill);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 6px 26px rgba(0, 0, 0, 0.22));
+    padding: 0 0.04em;
+}
+
+body[class] #current-seconds,
+body[class] .separator,
+body[class].theme-red-date #current-seconds,
+body[class].theme-red-date .separator {
+    font-weight: 300;
+    color: var(--ios-label3);
+    letter-spacing: -0.02em;
+}
+
+body[class] #current-seconds {
+    min-width: 1.45em;
+    text-align: left;
+}
+
+@media (min-width: 1025px) {
+    /* El tamaño se limita al ancho disponible: con peso 200 el reloj es
+       más angosto que antes, pero crece con la pantalla sin empujar el diseño */
+    body[class] #main-time {
+        font-size: clamp(5.5rem, 9.4vw, 11rem);
+    }
+
+    body[class] #current-seconds,
+    body[class] .separator {
+        font-size: clamp(2rem, 3.2vw, 3.6rem);
+    }
+}
+
+body[class] .clock-location,
+body[class] #clock-date-mobile {
+    color: var(--ios-label2);
+}
+
+/* Pronóstico corto bajo el reloj: tira de cristal */
+body[class] .mini-hourly {
+    gap: 6px;
+    padding: 12px 14px;
+    border-radius: 26px;
+    max-width: 100%;
+}
+
+body[class] .mini-hourly-item {
+    min-width: 62px;
+    padding: 4px 6px;
+    gap: 5px;
+}
+
+body[class] .mini-hourly-item .mini-hour {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--ios-label2);
+}
+
+body[class] .mini-hourly-item .mini-icon {
+    font-size: 1.5rem;
+}
+
+body[class] .mini-hourly-item .mini-temp {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ios-label);
+}
+
+/* Datos en las esquinas (celular horizontal) */
+body[class] .mobile-corner {
+    padding: 8px 14px;
+    border-radius: 999px;
+    color: var(--ios-label);
+    font-weight: 600;
+}
+
+/* ------------------------------------------------------------
+   7. Controles flotantes
+   ------------------------------------------------------------ */
+body[class] .dashboard-controls {
+    border-radius: 26px;
+    padding: 18px;
+    gap: 14px;
+    opacity: 0.22;
+}
+
+body[class] .dashboard-controls:hover,
+body[class] .dashboard-controls:focus-within {
+    opacity: 1;
+}
+
+body[class] .control-group label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ios-label2);
+}
+
+body[class] .dashboard-controls select {
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 13px;
+    background-color: var(--ios-tile);
+    color: var(--ios-label);
+    box-shadow: inset 0 0 0 1px var(--ios-sep);
+    font-size: 0.92rem;
+}
+
+body[class] .dashboard-controls select option {
+    background: #2c2c2e;
+    color: #fff;
+}
+
+body[class] .btn-fullscreen {
+    background: var(--ios-blue);
+    color: #fff;
+    padding: 11px 16px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: -0.01em;
+    transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+body[class] .btn-fullscreen i {
+    margin-right: 8px;
+}
+
+body[class] .btn-fullscreen:hover {
+    background: var(--ios-blue);
+    filter: brightness(1.1);
+}
+
+body[class] .btn-fullscreen:active {
+    transform: scale(0.97);
+}
+
+body[class] .link-subtle {
+    font-size: 0.74rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ios-label2);
+}
+
+body[class] .link-subtle:hover {
+    color: var(--ios-label);
+}
+
+/* Interruptor estilo iOS */
+body[class] .switch {
+    width: 51px;
+    height: 31px;
+}
+
+body[class] .slider {
+    background-color: var(--ios-tile);
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--ios-sep);
+    border-radius: 999px;
+    transition: background-color 0.25s ease;
+}
+
+body[class] .slider::before {
+    width: 27px;
+    height: 27px;
+    left: 2px;
+    bottom: 2px;
+    background: #fff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3), 0 1px 1px rgba(0, 0, 0, 0.16);
+    transition: transform 0.25s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+body[class] input:checked + .slider {
+    background-color: var(--ios-green);
+    border-color: transparent;
+    box-shadow: none;
+}
+
+body[class] input:checked + .slider::before {
+    transform: translateX(20px);
+}
+
+body[class] .control-label-text {
+    font-size: 0.88rem;
+    color: var(--ios-label);
+}
+
+/* Buscador */
+body[class] #city-input {
+    padding: 13px 46px 13px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    color: var(--ios-label);
+    box-shadow: var(--glass-rim), var(--glass-shadow);
+    font-size: 1rem;
+}
+
+body[class] #city-input::placeholder {
+    color: var(--ios-label3);
+}
+
+body[class] #city-input:focus {
+    box-shadow: var(--glass-rim), var(--glass-shadow), 0 0 0 3px rgba(10, 132, 255, 0.55);
+}
+
+body[class] .clear-search-btn {
+    background: var(--ios-label3);
+    color: #1c1c1e;
+}
+
+body[class] .results-list {
+    background: rgba(44, 44, 46, 0.78);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    backdrop-filter: blur(30px) saturate(180%);
+    border: 0;
+    border-radius: 24px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 24px 48px -16px rgba(0, 0, 0, 0.6);
+    color: #fff;
+}
+
+body[class] .results-list .result-item-active,
+body[class] .result-item-active {
+    background-color: var(--ios-blue) !important;
+}
+
+body[class] .results-list .result-item-active .result-detail {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* ------------------------------------------------------------
+   8. Detalles del clima (detalles.html)
+   ------------------------------------------------------------ */
+body[class] .header-details {
+    padding: 6px 0;
+}
+
+body[class] .btn-back {
+    padding: 11px 22px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    gap: 9px;
+}
+
+body[class] .btn-back:hover {
+    transform: translateX(-3px);
+    background: var(--glass-bg);
+}
+
+body[class] .location {
+    letter-spacing: -0.02em;
+}
+
+body[class] .location-info .location {
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+/* Pestañas como control segmentado de iOS */
+body[class] .tab-buttons {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    margin-bottom: 16px;
+    border: 0;
+    border-radius: 13px;
+    background: var(--ios-tile);
+    box-shadow: inset 0 0 0 1px var(--ios-sep);
+}
+
+body[class] .tab-btn {
+    padding: 8px 18px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ios-label2);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body[class] .tab-btn.active {
+    background: rgba(255, 255, 255, 0.24);
+    color: var(--ios-label);
+    font-weight: 600;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25), inset 0 0.5px 0 rgba(255, 255, 255, 0.5);
+}
+
+body.theme-light .tab-btn.active {
+    background: #fff;
+}
+
+body[class] .tab-btn.active::after {
+    display: none;
+}
+
+body[class] .hourly-container {
+    padding: 14px 10px;
+    border-radius: 26px;
+}
+
+body[class] .hourly-item {
+    border-right: 0;
+    border-radius: 18px;
+}
+
+body[class] .hourly-item:hover {
+    background: var(--ios-tile);
+}
+
+body[class] .hour {
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--ios-label2);
+}
+
+body[class] .value {
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ios-label);
+}
+
+body[class] .hourly-item.current-hour {
+    background: rgba(255, 255, 255, 0.20);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+body.theme-light .hourly-item.current-hour {
+    background: #fff;
+}
+
+body[class] .hourly-item.current-hour .hour {
+    color: var(--ios-label);
+    font-weight: 700;
+}
+
+body[class] .hourly-item.current-hour::after {
+    background: var(--ios-label);
+}
+
+body[class] .details-container > h2 {
+    margin-top: 8px !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em;
+    color: var(--ios-label2) !important;
+    padding-left: 6px;
+}
+
+/* Los 7 días en una sola fila en pantallas anchas (antes el séptimo caía a una segunda fila) */
+body[class] .weekly-grid {
+    gap: 16px;
+}
+
+@media (min-width: 1100px) {
+    body[class] .weekly-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+}
+
+body[class] .forecast-day-item {
+    padding: 22px 12px 20px;
+    border-radius: 28px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body[class] .forecast-day-item:hover {
+    transform: translateY(-3px);
+    border: 0;
+}
+
+body[class] .forecast-day-item.day-selected {
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.16));
+    box-shadow: var(--glass-rim), var(--glass-shadow), 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+body.theme-light .forecast-day-item.day-selected {
+    background: #fff;
+    box-shadow: var(--glass-rim), var(--glass-shadow), 0 0 0 2px var(--ios-blue);
+}
+
+body[class] .day-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ios-label2);
+}
+
+body[class] .day-icon {
+    margin: 16px 0;
+}
+
+body[class] .day-temps .max {
+    font-size: 1.7rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--ios-label);
+}
+
+body[class] .day-temps .min {
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: var(--ios-label2);
+}
+
+body[class] .day-rain {
+    font-weight: 600;
+    color: #64b5ff;
+}
+
+body.theme-light .day-rain {
+    color: #0a6fe0;
+}
+
+/* ------------------------------------------------------------
+   9. Calendario (calendario.html)
+   ------------------------------------------------------------ */
+body[class] .calendar-container {
+    border-radius: 34px;
+    padding: 20px 22px 16px;
+}
+
+body[class] .calendar-header {
+    border-bottom: 1px solid var(--ios-sep);
+    padding-bottom: 12px;
+}
+
+body[class] .main-title h1 {
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    color: var(--ios-label);
+}
+
+body[class] .main-title h2 {
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--ios-red);
+    letter-spacing: 0;
+}
+
+body[class] .side-info {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ios-label2);
+}
+
+body[class] .side-info span {
+    color: var(--ios-label);
+    font-weight: 600;
+}
+
+body[class] .calendar-table th {
+    background: none;
+    height: 30px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--ios-label2);
+}
+
+body[class] .calendar-table th.is-sunday {
+    color: var(--ios-red) !important;
+}
+
+body[class] .calendar-table td {
+    border: 0;
+    border-top: 1px solid var(--ios-sep);
+    padding: 8px 4px 4px;
+    text-align: center;
+    color: var(--ios-label);
+}
+
+body[class] .calendar-table td:empty {
+    border-top-color: transparent;
+}
+
+body[class] .day-event {
+    justify-content: center;
+    text-align: center;
+}
+
+body[class] .day-event.ev-official { color: var(--ios-red); }
+body[class] .day-event.ev-traditional { color: var(--ios-orange); }
+
+body.theme-light .day-event.ev-traditional { color: #b85c00; }
+
+body[class] .day-number {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.15rem;
+    height: 2.15rem;
+    padding: 0 4px;
+    border-radius: 999px;
+    font-size: 1.15rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+
+body[class] .calendar-table td.is-sunday {
+    color: var(--ios-red) !important;
+}
+
+/* Hoy: círculo rojo, como en iOS */
+body[class] .calendar-table td.is-today {
+    background: none !important;
+    outline: 0;
+}
+
+body[class] .calendar-table td.is-today .day-number {
+    background: var(--ios-red);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 4px 14px -4px rgba(255, 69, 58, 0.7);
+}
+
+body[class] .calendar-footer {
+    padding-top: 8px;
+}
+
+body[class] .calendar-footer .btn-back {
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 999px;
+    color: var(--ios-blue);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Modal: hoja de cristal */
+body[class] .modal {
+    background-color: rgba(0, 0, 0, 0.38);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+body[class] .modal-content {
+    border-radius: 28px;
+    padding: 26px 24px 22px;
+    max-width: 360px;
+    color: var(--ios-label);
+}
+
+body[class] .modal-content h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+}
+
+body[class] .modal-content label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ios-label2);
+    opacity: 1;
+}
+
+body[class] .modal-content select,
+body[class] .modal-content input {
+    border: 0;
+    border-radius: 14px;
+    background: var(--ios-tile);
+    box-shadow: inset 0 0 0 1px var(--ios-sep);
+    color: var(--ios-label);
+}
+
+body[class] .modal-content select:focus,
+body[class] .modal-content input:focus {
+    box-shadow: inset 0 0 0 1px var(--ios-sep), 0 0 0 3px rgba(10, 132, 255, 0.55);
+}
+
+body[class] .modal-actions button,
+body[class] .btn-primary {
+    border-radius: 999px;
+    padding: 13px;
+    font-weight: 600;
+    background: var(--ios-tile);
+    box-shadow: inset 0 0 0 1px var(--ios-sep);
+    color: var(--ios-label) !important;
+}
+
+body[class] .modal-actions button:last-child {
+    background: var(--ios-blue);
+    box-shadow: none;
+    color: #fff !important;
+}
+
+/* Calendario en tema claro/oscuro/AMOLED: el fondo lo pone este archivo */
+body.theme-dark,
+body.theme-light {
+    min-height: 100vh;
+}
+
+/* ------------------------------------------------------------
+   10. AMOLED: sin cristal, solo contornos finos
+   ------------------------------------------------------------ */
+body.theme-amoled-pro .weather-details-box,
+body.theme-amoled-pro .date-box,
+body.theme-amoled-pro .aqi-container,
+body.theme-amoled-pro .mini-hourly,
+body.theme-amoled-pro .hourly-container,
+body.theme-amoled-pro .forecast-day-item,
+body.theme-amoled-pro .calendar-container,
+body.theme-amoled-pro .dashboard-controls {
+    background: #000;
+}
+
+body.theme-amoled-pro #main-time {
+    filter: none;
+}
+
+body.theme-amoled-pro .calendar-table td.is-today .day-number {
+    box-shadow: none;
+}
+
+/* ------------------------------------------------------------
+   11. Ajustes por tamaño
+   ------------------------------------------------------------ */
+@media (max-width: 1024px) {
+    body[class] #current-temp {
+        font-size: clamp(5rem, 16vw, 7rem);
+    }
+
+    body[class] .aqi-container {
+        flex: 1 1 auto;
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    body[class] .weather-flex-container {
+        gap: 14px;
+    }
+
+    body[class] .aqi-container {
+        width: 100%;
+        padding: 14px 18px 16px;
+        border-top: 0;
+    }
+
+    body[class] .aqi-value {
+        font-size: 1.7rem;
+    }
+
+    body[class] .weather-details-box {
+        padding: 20px 20px 8px;
+    }
+
+    body[class] .sun-times {
+        padding: 10px 12px;
+    }
+
+    body[class] .details-grid .detail-row:not(:last-child) {
+        border-bottom: 1px solid var(--ios-sep);
+    }
+
+    body[class] .details-grid .detail-row:last-child {
+        border-bottom: 0;
+    }
+
+    body[class] .calendar-container {
+        border-radius: 26px;
+        padding: 14px 12px 12px;
+    }
+
+    body[class] .day-number {
+        min-width: 1.9rem;
+        height: 1.9rem;
+        font-size: 1rem;
+    }
+
+    body[class] .main-title h1 {
+        font-size: 1.7rem;
+    }
+}
+
+/* Celular/tablet horizontal: el reloj ocupa casi toda la pantalla; se limita
+   también por la ALTURA para que no empuje la fecha ni el pronóstico corto */
+@media (max-width: 1024px) and (orientation: landscape) {
+    body[class] #main-time {
+        font-size: clamp(5rem, min(22vw, 34vh), 12rem);
+    }
+
+    body[class] #current-seconds,
+    body[class] .separator {
+        font-size: clamp(1.8rem, min(5vw, 8vh), 3.4rem);
+    }
+
+    body[class] .time-box {
+        gap: 12px;
+    }
+
+    body[class] .mini-hourly {
+        padding: 8px 10px;
+        border-radius: 20px;
+        gap: 2px;
+    }
+
+    body[class] .mini-hourly-item {
+        min-width: 54px;
+        padding: 2px 4px;
+        gap: 3px;
+    }
+
+    body[class] .mini-hourly-item .mini-icon {
+        font-size: 1.25rem;
+    }
+
+    body[class] .mini-hourly-item .mini-temp {
+        font-size: 0.95rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Sin soporte de desenfoque: cristal más opaco para mantener legibilidad */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    body[class] .weather-details-box,
+    body[class] .date-box,
+    body[class] .aqi-container,
+    body[class] .mini-hourly,
+    body[class] .hourly-container,
+    body[class] .forecast-day-item,
+    body[class] .dashboard-controls,
+    body[class] .calendar-container,
+    body[class] .modal-content {
+        background: rgba(40, 44, 56, 0.82);
+    }
+}
