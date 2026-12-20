@@ -379,11 +379,28 @@ html {
 /* FOOTER DEL CALENDARIO (BOTÓN VOLVER) */
 .calendar-footer {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
+    align-items: center;
     padding-top: 10px;
     margin-top: 8px;
     flex-shrink: 0;
 }
+
+.btn-today {
+    background-color: transparent;
+    color: var(--btn-text);
+    border: 1.5px solid var(--btn-text);
+    padding: 5px 18px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.btn-today[hidden] { display: none; }
+
+.calendar-footer .btn-back { margin-left: auto; }
 
 .btn-back {
     display: flex;
@@ -506,7 +523,8 @@ html {
         padding-top: 5px;
     }
 
-    .btn-back {
+    .btn-back,
+    .btn-today {
         padding: 4px 12px;
         font-size: 0.75rem;
     }

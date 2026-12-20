@@ -96,4 +96,8 @@ export function renderCalendar(month, year) {
     if (rowHasContent) tbody.appendChild(row);
   }
   updateYearStats(year, month);
+
+  // El botón "Hoy" solo aparece cuando se está viendo otro mes
+  const todayBtn = document.getElementById("btn-today");
+  if (todayBtn) todayBtn.hidden = (month === today.getMonth() && year === today.getFullYear());
 }

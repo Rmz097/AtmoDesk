@@ -222,9 +222,31 @@ body[class] .update-time {
 }
 
 body[class] .weather-flex-container {
-    gap: 28px;
+    gap: 20px 24px;
     margin-top: 0;
-    align-items: stretch;
+    align-items: center;
+    min-width: 0;
+    /* La tarjeta de aire siempre va junto a la temperatura: lo que se
+       adapta es el resto (la descripción baja de línea y la tarjeta se
+       encoge un poco), nunca la tarjeta cae a otra fila */
+    flex-wrap: nowrap;
+}
+
+body[class] .weather-main-info {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+body[class] .temp-row {
+    min-width: 0;
+}
+
+body[class] .weather-icon-desc {
+    min-width: 0;
+}
+
+body[class] #weather-description {
+    overflow-wrap: break-word;
 }
 
 body[class] .temp-row {
@@ -266,10 +288,14 @@ body[class] .aqi-container {
     margin-left: auto;
     height: auto;
     align-self: center;
-    padding: 16px 20px 18px;
+    padding: 14px 16px 16px;
     align-items: flex-start;
     justify-content: center;
     border-radius: 26px;
+    box-sizing: border-box;
+    min-width: 168px;
+    max-width: 100%;
+    overflow: hidden;
 }
 
 body[class] .aqi-header {
@@ -291,7 +317,12 @@ body[class] .aqi-label {
 }
 
 body[class] .aqi-value {
-    font-size: 2rem;
+    /* "Extremadamente mala" es la etiqueta más larga: debe caber sin salirse */
+    font-size: clamp(1.1rem, 1.45vw, 1.7rem);
+    line-height: 1.12;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    hyphens: manual;
     font-weight: 600;
     letter-spacing: -0.025em;
     margin: 0 0 4px;
@@ -299,6 +330,8 @@ body[class] .aqi-value {
 }
 
 body[class] .aqi-desc {
+    max-width: 100%;
+    overflow-wrap: break-word;
     font-size: 0.84rem;
     font-weight: 400;
     line-height: 1.3;
@@ -1038,6 +1071,23 @@ body[class] .calendar-footer {
     padding-top: 8px;
 }
 
+body[class] .btn-today {
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--glass-rim);
+    color: var(--ios-blue);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+body[class] .btn-today:active {
+    transform: scale(0.96);
+}
+
 body[class] .calendar-footer .btn-back {
     padding: 8px 18px;
     border: 0;
@@ -1145,6 +1195,7 @@ body.theme-amoled-pro .calendar-table td.is-today .day-number {
     body[class] .aqi-container {
         flex: 1 1 auto;
         margin-left: 0;
+        min-width: 0;
     }
 }
 

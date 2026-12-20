@@ -3,7 +3,7 @@
 // ======================================
 
 import { AppState } from "../core/state.js";
-import { renderCalendar } from "./calendarRender.js";
+import { renderCalendar, getCityToday } from "./calendarRender.js";
 
 export function openModal() {
   const modal = document.getElementById("calendar-modal");
@@ -40,4 +40,16 @@ export function changeMonth(delta) {
   const yr = document.getElementById("modal-year-input");
   if (sel) sel.value = next.getMonth();
   if (yr) yr.value = next.getFullYear();
+}
+
+/** Vuelve al mes actual (según la zona horaria de la ciudad mostrada). */
+export function goToToday() {
+  const today = getCityToday();
+  AppState.currentDate = today;
+  renderCalendar(today.getMonth(), today.getFullYear());
+
+  const sel = document.getElementById("modal-month-select");
+  const yr = document.getElementById("modal-year-input");
+  if (sel) sel.value = today.getMonth();
+  if (yr) yr.value = today.getFullYear();
 }

@@ -19,7 +19,7 @@ import { renderHourlyForecast } from "./weather/weatherRender.js";
 import { initRainEffect } from "./weather/rainEffect.js";
 
 import { renderCalendar, getCityToday } from "./calendar/calendarRender.js";
-import { openModal, closeModal, applyDateChange, changeMonth } from "./calendar/calendarModal.js";
+import { openModal, closeModal, applyDateChange, changeMonth, goToToday } from "./calendar/calendarModal.js";
 
 import { updateTimeAndDate } from "./clock/clock.js";
 
@@ -47,6 +47,7 @@ window.openModal = openModal;
 window.closeModal = closeModal;
 window.applyDateChange = applyDateChange;
 window.changeMonth = changeMonth;
+window.goToToday = goToToday;
 
 // ======================================
 // INICIALIZACIÓN PRINCIPAL
@@ -134,6 +135,7 @@ function initApp() {
     if (modal && modal.style.display === "block") return;
     if (e.key === "ArrowLeft") changeMonth(-1);
     else if (e.key === "ArrowRight") changeMonth(1);
+    else if (e.key === "t" || e.key === "T") goToToday();
   });
 
   updateTimeAndDate();
