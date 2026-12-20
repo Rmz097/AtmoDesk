@@ -275,6 +275,19 @@ function renderMiniHourly(data, hoursToShow = 4) {
 export function displayWeatherData(data, cityId, locationObj = null) {
   if (data.timezone) localStorage.setItem("current_timezone", data.timezone);
 
+  // País de la ciudad mostrada: el calendario solo muestra feriados y santoral
+  // para México. Las ciudades predefinidas son mexicanas; las buscadas traen
+  // su código (o, si son antiguas, se infiere por el nombre del país).
+  try {
+    let code = "MX";
+    if (locationObj) {
+      code = (locationObj.countryCode || "").toUpperCase() ||
+        (/m[eé]xico/i.test(locationObj.country || "") ? "MX" : "");
+    }
+    if (code) localStorage.setItem("current_country", code);
+    else localStorage.removeItem("current_country");
+  } catch { /* sin storage */ }
+
   const weather = getAccurateWeather(data);
 
   const locationEl = document.querySelector(".location") || document.getElementById("location-name");

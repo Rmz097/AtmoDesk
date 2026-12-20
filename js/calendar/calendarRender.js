@@ -3,7 +3,7 @@
 // ======================================
 
 import { monthNames } from "../core/dateUtils.js";
-import { getYearEvents, getSantoral } from "./holidays.js";
+import { getYearEvents, getSantoral, isMexico } from "./holidays.js";
 
 const escapeHtml = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -63,7 +63,9 @@ export function renderCalendar(month, year) {
   if (document.getElementById("month-display")) document.getElementById("month-display").innerText = monthNames[month];
   if (document.getElementById("year-display")) document.getElementById("year-display").innerText = year;
 
-  const events = getYearEvents(year);
+  // Feriados y santoral solo para ciudades de México; en otros países, calendario limpio
+  const mx = isMexico();
+  const events = mx ? getYearEvents(year) : {};
   const firstDay = new Date(year, month, 1);
   const startingDay = firstDay.getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -79,7 +81,7 @@ export function renderCalendar(month, year) {
         if (dateCounter === today.getDate() && month === today.getMonth() && year === today.getFullYear()) cell.classList.add("is-today");
         const dayEvents = events[`${month}-${dateCounter}`] || [];
         const main = dayEvents[0];
-        const santo = getSantoral(month, dateCounter);
+        const santo = mx ? getSantoral(month, dateCounter) : "";
         if (main) cell.classList.add(main.type === "official" ? "has-official" : "has-traditional");
         cell.title = [...dayEvents.map(e => e.name), santo].filter(Boolean).join(" · ");
         cell.innerHTML =

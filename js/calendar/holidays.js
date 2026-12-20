@@ -108,3 +108,21 @@ export function getYearEvents(year) {
 export function getSantoral(month, day) {
   return (SANTORAL[month] && SANTORAL[month][day - 1]) || "";
 }
+
+const MEXICAN_TIMEZONES = /^America\/(Mexico_City|Cancun|Merida|Monterrey|Matamoros|Chihuahua|Ciudad_Juarez|Ojinaga|Mazatlan|Bahia_Banderas|Hermosillo|Tijuana)$/;
+
+/**
+ * ¿La ciudad que se está mostrando es de México? Solo entonces el calendario
+ * muestra feriados, fechas tradicionales y santoral.
+ * Orden: país guardado por el clima → zona horaria → México (valor por
+ * defecto, porque las ciudades predefinidas son mexicanas).
+ */
+export function isMexico() {
+  try {
+    const code = localStorage.getItem("current_country");
+    if (code) return code === "MX";
+    const tz = localStorage.getItem("current_timezone");
+    if (tz) return MEXICAN_TIMEZONES.test(tz);
+  } catch { /* sin storage */ }
+  return true;
+}
