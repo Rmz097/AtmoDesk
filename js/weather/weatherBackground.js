@@ -2,7 +2,7 @@
 // FONDO DINÁMICO SEGÚN CLIMA + HORA
 // ======================================
 
-import { startRain, startHail, startSnow, stopRain } from "./rainEffect.js";
+import { startRain, startHail, startSnow, startFog, stopRain } from "./rainEffect.js";
 
 // Intensidad de la lluvia según el código del clima (garúa/ligera, normal, fuerte)
 function rainLevel(code) {
@@ -49,7 +49,11 @@ export function updateWeatherBackground(weatherCode, dashboardHour, sunriseTime,
     document.body.classList.add("rain-active");
     if (isSnow) startSnow();
     else if (isHail) startHail();
-    else startRain(rainLevel(weatherCode));
+    else startRain(rainLevel(weatherCode), weatherCode >= 95); // 95 = tormenta sin granizo: con relámpagos
+  } else if (weatherCode >= 45 && weatherCode <= 48) {
+    // Niebla: misma condición que el fondo "fog" (código del clima)
+    document.body.classList.add("rain-active");
+    startFog();
   } else {
     document.body.classList.remove("rain-active");
     stopRain();
@@ -67,7 +71,7 @@ export function updateWeatherBackground(weatherCode, dashboardHour, sunriseTime,
     bg = isNight ? "hail_night.avif" : "hail.avif";
   }
   else if (isPrecip && weatherCode >= 95) {
-    bg = "storm.avif";
+    bg = isNight ? "storm_night.avif" : "storm.avif";
   }
   else if (isSnow) {
     bg = isNight ? "snow_night.avif" : "snow.avif";
@@ -76,7 +80,7 @@ export function updateWeatherBackground(weatherCode, dashboardHour, sunriseTime,
     bg = isNight ? "rainy-night.avif" : "rain.avif";
   }
   else if (weatherCode >= 45 && weatherCode <= 48) {
-    bg = "fog.avif";
+    bg = isNight ? "fog_night.avif" : "fog.avif";
   }
   // =========================
   // 🌤️ SIN FENÓMENO ACTIVO: mismo criterio que el TEXTO
