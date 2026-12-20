@@ -1,13 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
 
-<!--<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AtmoDesk | Calendario</title>
-    <link rel="stylesheet" href="./css/calendario.css">
-    <link rel="icon" href="./img/icon.ico" />
-</head>-->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -26,7 +19,11 @@
             <header class="calendar-header" onclick="openModal()">
                 <div class="side-info">Transcurridos: <span id="transc-days">---</span></div>
                 <div class="main-title">
-                    <h1 id="month-display">----</h1>
+                    <div class="month-nav">
+                        <button type="button" class="nav-arrow" aria-label="Mes anterior" onclick="event.stopPropagation(); changeMonth(-1)">&#8249;</button>
+                        <h1 id="month-display">----</h1>
+                        <button type="button" class="nav-arrow" aria-label="Mes siguiente" onclick="event.stopPropagation(); changeMonth(1)">&#8250;</button>
+                    </div>
                     <h2 id="year-display">----</h2>
                 </div>
                 <div class="side-info">Faltan: <span id="remain-days">---</span></div>

@@ -197,6 +197,57 @@ html {
     line-height: 1.1;
 }
 
+/* Navegación entre meses ( ‹ MES › ) */
+.main-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+.month-nav h1 {
+    min-width: 9ch;
+    text-align: center;
+}
+
+.nav-arrow {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0 4px;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-black);
+    font-size: 1.7rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.nav-arrow:hover { background: rgba(128, 128, 128, 0.25); }
+.nav-arrow:active { transform: scale(0.9); }
+.nav-arrow:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+@media screen and (max-width: 768px) {
+    /* Título arriba (con flechas) y los contadores en una línea debajo */
+    .calendar-header { flex-wrap: wrap; row-gap: 4px; }
+    .calendar-header .main-title { order: -1; flex: 0 0 100%; }
+    .calendar-header .side-info { font-size: 0.78rem; }
+    .month-nav { gap: 6px; }
+    .month-nav h1 { min-width: 7ch; }
+    .nav-arrow { width: 34px; height: 34px; font-size: 1.4rem; }
+}
+
 /* Feriados y fechas tradicionales */
 .day-event {
     display: flex;

@@ -985,6 +985,16 @@ body[class] .calendar-table td:empty {
     border-top-color: transparent;
 }
 
+body[class] .nav-arrow {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-rim, var(--ios-sep));
+    color: var(--ios-blue);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+body[class] .nav-arrow:hover { background: var(--ios-tile); }
+
 body[class] .day-event {
     justify-content: center;
     text-align: center;

@@ -19,9 +19,25 @@ export function applyDateChange() {
   const newMonth = parseInt(document.getElementById("modal-month-select").value);
   const newYear = parseInt(document.getElementById("modal-year-input").value);
   if (!isNaN(newMonth) && !isNaN(newYear)) {
-    AppState.currentDate.setMonth(newMonth);
+    // Día 1 primero: si hoy es 31 y se elige febrero, setMonth() saltaría a marzo
+    AppState.currentDate.setDate(1);
     AppState.currentDate.setFullYear(newYear);
+    AppState.currentDate.setMonth(newMonth);
     renderCalendar(newMonth, newYear);
     closeModal();
   }
+}
+
+/** Avanza (+1) o retrocede (-1) un mes. */
+export function changeMonth(delta) {
+  const d = AppState.currentDate;
+  const next = new Date(d.getFullYear(), d.getMonth() + delta, 1);
+  AppState.currentDate = next;
+  renderCalendar(next.getMonth(), next.getFullYear());
+
+  // Mantiene sincronizado el modal "Seleccionar fecha"
+  const sel = document.getElementById("modal-month-select");
+  const yr = document.getElementById("modal-year-input");
+  if (sel) sel.value = next.getMonth();
+  if (yr) yr.value = next.getFullYear();
 }

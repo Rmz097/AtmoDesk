@@ -19,7 +19,7 @@ import { renderHourlyForecast } from "./weather/weatherRender.js";
 import { initRainEffect } from "./weather/rainEffect.js";
 
 import { renderCalendar, getCityToday } from "./calendar/calendarRender.js";
-import { openModal, closeModal, applyDateChange } from "./calendar/calendarModal.js";
+import { openModal, closeModal, applyDateChange, changeMonth } from "./calendar/calendarModal.js";
 
 import { updateTimeAndDate } from "./clock/clock.js";
 
@@ -46,6 +46,7 @@ window.changeTheme = changeTheme; // por si el HTML lo llama inline también
 window.openModal = openModal;
 window.closeModal = closeModal;
 window.applyDateChange = applyDateChange;
+window.changeMonth = changeMonth;
 
 // ======================================
 // INICIALIZACIÓN PRINCIPAL
@@ -124,6 +125,17 @@ function initApp() {
     }
     renderCalendar(AppState.currentDate.getMonth(), AppState.currentDate.getFullYear());
   });
+  // Flechas del teclado para cambiar de mes (si no se está escribiendo ni hay modal abierto)
+  document.addEventListener("keydown", (e) => {
+    if (!document.getElementById("calendar-body")) return;
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "select" || tag === "textarea") return;
+    const modal = document.getElementById("calendar-modal");
+    if (modal && modal.style.display === "block") return;
+    if (e.key === "ArrowLeft") changeMonth(-1);
+    else if (e.key === "ArrowRight") changeMonth(1);
+  });
+
   updateTimeAndDate();
   getWeatherData();
 
