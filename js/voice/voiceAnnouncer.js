@@ -33,6 +33,72 @@ export function getAvailableVoices() {
   });
 }
 
+// ======================================
+// TIMBRE (ding-dong)
+// ======================================
+// Antes se creaba un Audio nuevo en cada anuncio y se descargaba justo en ese
+// momento; si la descarga fallaba o el navegador bloqueaba el sonido, el
+// timbre se perdía en silencio y solo se oía la voz. Ahora:
+//   - el mp3 se descarga UNA vez al abrir la página y se guarda en memoria
+//   - un único <audio> se "desbloquea" con la primera interacción del usuario
+//     (clic, toque o tecla), requisito de Chrome/Safari para sonar solos
+//   - si falla, se reintenta antes de rendirse
+
+const BELL_SRC = "audio/ding-dong.mp3";
+const bell = new Audio();
+bell.preload = "auto";
+let bellReady = null;
+let bellUnlocked = false;
+
+function prepareBell() {
+  if (bellReady) return bellReady;
+  bellReady = fetch(BELL_SRC, { cache: "force-cache" })
+    .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); })
+    .then((blob) => { bell.src = URL.createObjectURL(blob); })
+    .catch(() => {
+      bell.src = BELL_SRC;   // plan B: que el propio <audio> lo descargue
+    });
+  return bellReady;
+}
+
+function unlockBell() {
+  if (bellUnlocked) return;
+  bellUnlocked = true;
+  prepareBell().then(() => {
+    bell.muted = true;
+    bell.play()
+      .then(() => { bell.pause(); bell.currentTime = 0; bell.muted = false; })
+      .catch(() => { bell.muted = false; bellUnlocked = false; }); // reintenta en la siguiente interacción
+  });
+}
+
+// Se prepara al cargar y se desbloquea con la primera interacción
+if (typeof document !== "undefined") {
+  prepareBell();
+  ["pointerdown", "keydown", "touchstart", "click"].forEach((ev) =>
+    document.addEventListener(ev, unlockBell, { once: false, passive: true })
+  );
+}
+
+/** Reproduce el timbre. Devuelve true si sonó, false si no se pudo. */
+async function playBell() {
+  await prepareBell();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      bell.muted = false;
+      bell.volume = 1;
+      bell.currentTime = 0;
+      await bell.play();
+      return true;
+    } catch (e) {
+      if (e && e.name === "NotAllowedError") return false; // bloqueado: reintentar no sirve
+      bell.load();                                          // archivo no listo: recargar
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  }
+  return false;
+}
+
 /**
  * Función principal de anuncio.
  * @param {boolean} forceUpdate - Si es true, refresca la API. Si es false, usa datos en pantalla.
@@ -136,10 +202,8 @@ export async function announceWeather(forceUpdate = true) {
   utterance.volume = 1;
 
   // 6. LÓGICA DEL TIMBRE Y LIBERACIÓN DE BLOQUEO
-  const bell = new Audio('audio/ding-dong.mp3');
-
   utterance.onend = () => {
-    bell.play();
+    playBell();   // timbre final (si falla, no pasa nada)
     AppState.voice.speakingNow = false;
   };
 
@@ -148,14 +212,12 @@ export async function announceWeather(forceUpdate = true) {
   };
 
   // 7. EJECUCIÓN CON TIMBRE INICIAL
-  bell.play().then(() => {
-    setTimeout(() => {
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utterance);
-    }, 500);
-  }).catch(() => {
-    // Fallback si el navegador bloquea el audio inicial
+  const rang = await playBell();
+  if (!rang) console.warn("[voz] El timbre no pudo sonar (audio bloqueado por el navegador o archivo no disponible; toca la pantalla una vez).");
+
+  // Si el timbre sonó, la voz espera un momento; si no, entra de inmediato
+  setTimeout(() => {
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
-  });
+  }, rang ? 500 : 0);
 }
