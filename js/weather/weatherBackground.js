@@ -2,7 +2,14 @@
 // FONDO DINÁMICO SEGÚN CLIMA + HORA
 // ======================================
 
-import { startRain, stopRain } from "./rainEffect.js";
+import { startRain, startHail, startSnow, stopRain } from "./rainEffect.js";
+
+// Intensidad de la lluvia según el código del clima (garúa/ligera, normal, fuerte)
+function rainLevel(code) {
+  if ([51, 53, 56, 61, 66, 80].includes(code)) return "light";
+  if ([65, 67, 82, 95].includes(code)) return "heavy";
+  return "normal";
+}
 
 export function updateWeatherBackground(weatherCode, dashboardHour, sunriseTime, sunsetTime, activePrecipitation = false, skyScore = null) {
   const hour = dashboardHour;
@@ -34,9 +41,15 @@ export function updateWeatherBackground(weatherCode, dashboardHour, sunriseTime,
   const isSnow = isPrecip && isSnowCode;
   const isRain = isPrecip && !isSnow;
 
-  if (isRain) {
+  // Códigos 96 y 99 = tormenta eléctrica CON granizo (el 95 es sin granizo)
+  const isHail = isRain && (weatherCode === 96 || weatherCode === 99);
+
+  if (isPrecip) {
+    // La clase "rain-active" solo muestra el canvas; el efecto lo elige el modo
     document.body.classList.add("rain-active");
-    startRain();
+    if (isSnow) startSnow();
+    else if (isHail) startHail();
+    else startRain(rainLevel(weatherCode));
   } else {
     document.body.classList.remove("rain-active");
     stopRain();
@@ -50,11 +63,14 @@ export function updateWeatherBackground(weatherCode, dashboardHour, sunriseTime,
   // =========================
   // 🌦️ PRIORIDAD CLIMA
   // =========================
-  if (isPrecip && weatherCode >= 95) {
+  if (isHail) {
+    bg = isNight ? "hail_night.avif" : "hail.avif";
+  }
+  else if (isPrecip && weatherCode >= 95) {
     bg = "storm.avif";
   }
   else if (isSnow) {
-    bg = "snow.avif";
+    bg = isNight ? "snow_night.avif" : "snow.avif";
   }
   else if (isRain) {
     bg = isNight ? "rainy-night.avif" : "rain.avif";
