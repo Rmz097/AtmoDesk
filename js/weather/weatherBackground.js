@@ -12,6 +12,7 @@ function rainLevel(code) {
 }
 
 export function updateWeatherBackground(weatherCode, dashboardHour, sunriseTime, sunsetTime, activePrecipitation = false, skyScore = null) {
+  lastArgs = [weatherCode, dashboardHour, sunriseTime, sunsetTime, activePrecipitation, skyScore];
   const hour = dashboardHour;
 
   // Seguridad: fallback amanecer / atardecer
@@ -116,14 +117,125 @@ export function updateWeatherBackground(weatherCode, dashboardHour, sunriseTime,
   // =========================
   // 🎨 APLICAR FONDO
   // =========================
-  if (document.body.classList.contains("theme-red-date")) {
-    document.body.style.backgroundImage =
-      `linear-gradient(rgba(0,0,0,0.40), rgba(0,0,0,0.40)), url('./img/${bg}')`;
+  applyBackground(bg, isNight);
+}
 
-    document.body.style.backgroundSize = "cover";
-    document.body.style.backgroundPosition = "center";
-    document.body.style.backgroundAttachment = "fixed";
-  } else {
-    document.body.style.backgroundImage = "none";
+// ======================================
+// CARGA SEGURA DEL FONDO
+// ======================================
+// Antes el fondo se ponía sin comprobar que la imagen hubiera cargado, y no se
+// reintentaba si el tema cambiaba después. Ahora:
+//   - hay un color de base oscuro (el texto es blanco: sobre blanco no se lee)
+//   - la imagen se precarga y se muestra solo cuando está lista (sin parpadeo
+//     blanco; mientras tanto se conserva el fondo anterior)
+//   - si falla, reintenta 2 veces y luego usa un fondo genérico (día/noche)
+//   - si cambia el tema, o la pestaña vuelve a estar visible, se vuelve a aplicar
+
+const BASE_COLOR = "#1b2330";
+let lastArgs = null;
+let bgRequest = 0;
+let paintedFile = null;
+const okUrls = new Map();   // archivo → URL que sí cargó
+
+function isTransparentTheme() {
+  return document.body.classList.contains("theme-red-date");
+}
+
+function paint(url, file) {
+  const b = document.body.style;
+  b.backgroundImage = `linear-gradient(rgba(0,0,0,0.40), rgba(0,0,0,0.40)), url('${url}')`;
+  b.backgroundSize = "cover";
+  b.backgroundPosition = "center";
+  b.backgroundAttachment = "fixed";
+  paintedFile = file;
+}
+
+function tryLoad(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = url;
+  });
+}
+
+async function loadImage(file) {
+  if (okUrls.has(file)) return okUrls.get(file);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    // En los reintentos se evita la copia en caché fallida
+    const url = `./img/${file}` + (attempt ? `?r=${Date.now()}` : "");
+    if (await tryLoad(url)) {
+      okUrls.set(file, url);
+      return url;
+    }
+    await new Promise((r) => setTimeout(r, 700 * (attempt + 1)));
   }
+  return null;
+}
+
+async function applyBackground(file, isNight) {
+  const body = document.body;
+
+  if (!isTransparentTheme()) {
+    body.style.backgroundImage = "none";
+    body.style.backgroundColor = "";
+    paintedFile = null;
+    return;
+  }
+
+  // Color de base: si la imagen tarda o falla, nunca queda blanco
+  body.style.backgroundColor = BASE_COLOR;
+
+  if (paintedFile === file && body.style.backgroundImage.includes("url(")) return;
+
+  const id = ++bgRequest;
+  let url = await loadImage(file);
+  let shown = file;
+
+  if (!url) {
+    // Fondo genérico si la imagen específica no carga
+    shown = isNight ? "night.avif" : "clear.avif";
+    if (shown !== file) url = await loadImage(shown);
+  }
+
+  // Si mientras tanto llegó otra petición o se cambió de tema, se descarta esta
+  if (id !== bgRequest || !isTransparentTheme()) return;
+  if (url) paint(url, shown);
+}
+
+// Reaplicar con los últimos datos del clima (cambio de tema, pestaña visible…)
+function refreshBackground() {
+  if (lastArgs) updateWeatherBackground(...lastArgs);
+}
+
+let lastTheme = null;
+function currentTheme() {
+  return (document.body.className.match(/theme-[\w-]+/) || [""])[0];
+}
+
+if (typeof document !== "undefined") {
+  const start = () => {
+    lastTheme = currentTheme();
+    // Cambio de tema: changeTheme reemplaza body.className, así que se
+    // vuelve a pintar fondo y animación con el último clima conocido.
+    new MutationObserver(() => {
+      const t = currentTheme();
+      if (t !== lastTheme) {
+        lastTheme = t;
+        refreshBackground();
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // Al volver a la pestaña o recuperar internet: si el fondo se perdió, se repone
+    const recheck = () => {
+      if (isTransparentTheme() && !document.body.style.backgroundImage.includes("url(")) {
+        refreshBackground();
+      }
+    };
+    document.addEventListener("visibilitychange", () => !document.hidden && recheck());
+    window.addEventListener("online", recheck);
+    window.addEventListener("pageshow", recheck);
+  };
+  if (document.body) start();
+  else document.addEventListener("DOMContentLoaded", start);
 }
