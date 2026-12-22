@@ -3,6 +3,8 @@
 // ======================================
 
 import { startRain, startHail, startSnow, startFog, stopRain } from "./rainEffect.js";
+import { getItem } from "../core/storage.js";
+import { getLocalizedNow } from "../core/dateUtils.js";
 
 // Intensidad de la lluvia según el código del clima (garúa/ligera, normal, fuerte)
 function rainLevel(code) {
@@ -13,6 +15,7 @@ function rainLevel(code) {
 
 export function updateWeatherBackground(weatherCode, dashboardHour, sunriseTime, sunsetTime, activePrecipitation = false, skyScore = null) {
   lastArgs = [weatherCode, dashboardHour, sunriseTime, sunsetTime, activePrecipitation, skyScore];
+
   const hour = dashboardHour;
 
   // Seguridad: fallback amanecer / atardecer
@@ -208,6 +211,24 @@ function refreshBackground() {
   if (lastArgs) updateWeatherBackground(...lastArgs);
 }
 
+// Hora actual en la zona horaria de la ciudad mostrada
+function currentCityHour() {
+  return getLocalizedNow(getItem("current_timezone")).getHours();
+}
+
+// El fondo dependía solo de la hora en que se renderizaba el clima, y esa
+// actualización ocurre a las :59:54 (6 s ANTES de la hora en punto, con la
+// hora todavía vieja) y luego a las :15, :30 y :45. Resultado: el paso a
+// amanecer, atardecer o noche se retrasaba hasta 15 minutos. Ahora se revisa
+// la hora por separado y se re-evalúa en cuanto cambia.
+function checkHourChange() {
+  if (!lastArgs) return;
+  const h = currentCityHour();
+  if (h !== lastArgs[1]) {
+    updateWeatherBackground(lastArgs[0], h, ...lastArgs.slice(2));
+  }
+}
+
 let lastTheme = null;
 function currentTheme() {
   return (document.body.className.match(/theme-[\w-]+/) || [""])[0];
@@ -227,7 +248,10 @@ if (typeof document !== "undefined") {
     }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
     // Al volver a la pestaña o recuperar internet: si el fondo se perdió, se repone
+    setInterval(checkHourChange, 5000);
+
     const recheck = () => {
+      checkHourChange();
       if (isTransparentTheme() && !document.body.style.backgroundImage.includes("url(")) {
         refreshBackground();
       }
